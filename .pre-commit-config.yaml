@@ -28,7 +28,7 @@ repos:
 
   # Syntax/parser target must match pyproject.toml [tool.ruff] (py314).
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.4
+    rev: v0.17.6
     hooks:
       - id: ruff-check
         args: [--config, pyproject.toml]
