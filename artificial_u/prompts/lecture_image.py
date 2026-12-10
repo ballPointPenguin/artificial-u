@@ -93,35 +93,36 @@ def format_lecture_slide_prompt(  # noqa: C901
         + (f"Appearance details: {professor_description} " if professor_description else "")
         + "(Optional: omit the professor when focusing directly on a diagram, map, board, slide, or object.)",
         (
-            "SETTING: The same classroom world as the reference slides when the room is shown, "
-            "but many frames should skip the wider room and crop tightly onto a chalkboard, "
-            "projection screen, map, diagram, or desk object."
+            "SETTING: The same classroom world as the reference slides when shown, "
+            "or a tight crop onto a chalkboard, screen, map, diagram, or desk object."
             if has_slide_refs
-            else "SETTING: An idealized academic setting (e.g., a modern lab, "
-            "vintage lecture hall, or cozy classroom) that feels warm, inviting, "
-            "and slightly magical—or a tight, full-frame view of a chalkboard, slide, "
-            "map, or diagram without showing the wider room."
+            else "SETTING: An idealized academic setting (modern lab, vintage lecture "
+            "hall, or cozy classroom) that feels warm and slightly magical—or a tight "
+            "full-frame chalkboard, slide, map, or diagram."
         ),
-        f'ACTION/SCENE: Illustrate a key visual element or concept from this moment in the lecture:\n"{current_clean}"'
+        (
+            "ACTION/SCENE: Illustrate ONE focal visual idea from this excerpt "
+            "(the audio explains the rest—do not pack every point into one frame):\n"
+            f'"{current_clean}"'
+        )
         + (f'\n\nPrior Context: "{prior_clean}"' if prior_clean else "")
         + (f'\n\nLecture Topic Summary: "{summary_clean}"' if summary_clean else ""),
         (
             "COMPOSITION GUIDANCE:\n"
-            "- Prefer tight, cropped framing for graphics: When this moment features a "
-            "detailed graphic (chalkboard, projected slide, map, diagram, chart, or timeline), "
-            "usually crop straight-on so the graphic fills most or all of the frame, with "
-            "the professor and classroom out of frame (or at most a hand/pointer at the edge). "
-            "Save wide professor-and-classroom views for occasional narrative moments, not "
-            "the majority of slides.\n"
+            "- Prefer tight, cropped framing for graphics: When showing a graphic "
+            "(chalkboard, slide, map, diagram, chart, or timeline), usually crop "
+            "straight-on to fill the frame with the professor and room out of frame "
+            "(or at most a hand/pointer at the edge). Save wide classroom views for "
+            "occasional narrative moments, not most slides.\n"
+            "- Keep it glanceable on a phone (~20–30s per slide): show ONE clean "
+            "visual or diagram with breathing room. Avoid multi-panel infographics, "
+            "stacked sub-panels, bulleted lists, full sentences, or footnotes—use at "
+            "most a short title and a few brief labels (2–4 words) in large, bold type.\n"
             "- Vary the shot from slide to slide. The professor and classroom are NOT "
-            "required in every image; mix full-frame graphics, tight object close-ups, "
-            "medium shots, and occasional wider room views. Do not reuse the previous "
-            "slide's framing.\n"
-            "- When the professor appears in frame, maintain strong visual continuity: "
-            "match the reference images (if provided) with exactly the same outfit, "
-            "hairstyle, and accessories, and ensure correct anatomy (two arms, two hands).\n"
-            "- Keep it legible on small screens: let visual aids fill the frame with large, "
-            "bold graphics rather than shrinking text or diagrams onto a distant angled board.\n"
+            "required in every image; mix full-frame graphics, object close-ups, "
+            "medium shots, and occasional wider views. Do not reuse the previous framing.\n"
+            "- When the professor appears, match the reference images with exactly the "
+            "same outfit, hairstyle, and accessories, and correct anatomy (two arms, two hands).\n"
             "- Avoid religious or sacred figure portraits directly; use architecture, "
             "calligraphy, maps, or symbolic imagery for prohibited figures.\n"
             "- Depict historical topics (like slavery or oppression) with gravity and dignity."
