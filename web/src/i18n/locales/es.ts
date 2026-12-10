@@ -564,6 +564,7 @@ export const es = {
     contentLanguageAuto: 'Auto (seguir interfaz)',
     contentLanguageEn: 'English',
     contentLanguageFr: 'Français',
+    contentLanguageEs: 'Español',
   },
 
   // Admin Dashboard

@@ -10,7 +10,7 @@ from typing import Optional
 __all__ = ["SUPPORTED_LANGUAGES", "get_prompts_for_language", "resolve_prompt_language"]
 
 # Registry of supported language codes
-SUPPORTED_LANGUAGES = ("en", "fr")
+SUPPORTED_LANGUAGES = ("en", "fr", "es")
 
 
 def get_prompts_for_language(language: str = "en"):
@@ -21,7 +21,7 @@ def get_prompts_for_language(language: str = "en"):
     written entirely in the target language.
 
     Args:
-        language: ISO 639-1 language code (e.g. "en", "fr"). Defaults to "en".
+        language: ISO 639-1 language code (e.g. "en", "fr", "es"). Defaults to "en".
 
     Returns:
         Module exposing prompt functions for the requested language.
@@ -33,6 +33,10 @@ def get_prompts_for_language(language: str = "en"):
         from artificial_u.prompts import fr as _fr
 
         return _fr
+    if language == "es":
+        from artificial_u.prompts import es as _es
+
+        return _es
     if language == "en":
         import artificial_u.prompts.en as _en
 
@@ -44,7 +48,7 @@ def get_prompts_for_language(language: str = "en"):
 
 
 def resolve_prompt_language(language: Optional[str]) -> str:
-    """Map a stored language value (e.g. "fr", "fr-CA", None) to a supported prompt language.
+    """Map a stored language value (e.g. "fr", "fr-CA", "es-MX", None) to a supported prompt language.
 
     Falls back to English for anything unsupported.
     """

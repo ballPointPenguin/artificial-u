@@ -224,6 +224,7 @@ const Profile = () => {
             <option value="auto">{t().profile.contentLanguageAuto}</option>
             <option value="en">{t().profile.contentLanguageEn}</option>
             <option value="fr">{t().profile.contentLanguageFr}</option>
+            <option value="es">{t().profile.contentLanguageEs}</option>
           </select>
         </Card>
       </Show>

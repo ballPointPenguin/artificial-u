@@ -42,7 +42,7 @@ async def list_departments(
     size: int = Query(10, ge=1, le=100, description="Items per page"),
     faculty_id: Optional[int] = Query(None, description="Filter by faculty ID"),
     name: Optional[str] = Query(None, description="Filter by name (partial match)"),
-    language: str = Query("en", description="Content language sandbox (e.g., 'en', 'fr')"),
+    language: str = Query("en", description="Content language sandbox (e.g., 'en', 'fr', 'es')"),
     department_service: DepartmentApiService = Depends(get_department_api_service),
 ):
     """

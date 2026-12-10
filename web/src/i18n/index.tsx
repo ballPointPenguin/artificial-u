@@ -11,11 +11,12 @@ export type LocaleCode = 'en' | 'es' | 'fr' | 'zh'
 
 /**
  * Content language codes — languages for which generated content exists.
- * Distinct from the UI locale: a user can browse in Spanish but read English content.
+ * Distinct from the UI locale: a user can browse in Chinese but read English content,
+ * or pin a specific content language regardless of UI locale.
  */
-export type ContentLanguage = 'en' | 'fr'
+export type ContentLanguage = 'en' | 'fr' | 'es'
 
-export const SUPPORTED_CONTENT_LANGUAGES: readonly ContentLanguage[] = ['en', 'fr']
+export const SUPPORTED_CONTENT_LANGUAGES: readonly ContentLanguage[] = ['en', 'fr', 'es']
 
 const CONTENT_LANGUAGE_STORAGE_KEY = 'au-content-language'
 
@@ -165,13 +166,13 @@ export function useI18n() {
  * Hook to access and override the content language.
  *
  * The content language defaults to the UI locale when that locale has a matching
- * content sandbox (e.g. 'fr' UI → 'fr' content). For unsupported UI locales
- * (e.g. 'es', 'zh') it falls back to 'en'. Users can explicitly pin a content
+ * content sandbox (e.g. 'fr' UI → 'fr' content, 'es' UI → 'es' content). For unsupported
+ * UI locales (e.g. 'zh') it falls back to 'en'. Users can explicitly pin a content
  * language from their profile to decouple it from the UI locale.
  *
  * @example
  * const { contentLanguage, setContentLanguage } = useContentLanguage()
- * // contentLanguage() → 'en' | 'fr'
+ * // contentLanguage() → 'en' | 'fr' | 'es'
  * // setContentLanguage('fr')   — explicit override
  * // setContentLanguage(null)   — clear override, auto-follow UI locale again
  */

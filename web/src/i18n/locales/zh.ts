@@ -547,6 +547,7 @@ export const zh = {
     contentLanguageAuto: '自动（跟随界面）',
     contentLanguageEn: 'English',
     contentLanguageFr: 'Français',
+    contentLanguageEs: 'Español',
   },
 
   // Admin Dashboard

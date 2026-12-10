@@ -17,7 +17,7 @@ class DepartmentBase(BaseModel):
         None, description="ID of the faculty this department belongs to"
     )
     description: Optional[str] = Field(None, description="Department description and overview")
-    language: Optional[str] = Field(None, description="Language code (e.g., 'en', 'fr')")
+    language: Optional[str] = Field(None, description="Language code (e.g., 'en', 'fr', 'es')")
 
 
 # Department creation model
@@ -44,7 +44,7 @@ class DepartmentGenerate(BaseModel):
         None, description="ID of existing department being edited (for context)."
     )
     language: Optional[str] = Field(
-        "en", description="Language code for generation context (e.g., 'en', 'fr')."
+        "en", description="Language code for generation context (e.g., 'en', 'fr', 'es')."
     )
 
 

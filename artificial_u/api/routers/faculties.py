@@ -43,7 +43,7 @@ def get_faculty_api_service(
     description="Get a list of all faculties.",
 )
 async def list_faculties(
-    language: str = Query("en", description="Content language sandbox (e.g., 'en', 'fr')"),
+    language: str = Query("en", description="Content language sandbox (e.g., 'en', 'fr', 'es')"),
     faculty_service: FacultyApiService = Depends(get_faculty_api_service),
 ):
     """
