@@ -10,6 +10,7 @@ import { SUGGESTED_MODELS } from '../utils/models'
 
 /** Image generation models shown as quick picks (Gemini image models and GPT Image). */
 const SUGGESTED_IMAGE_MODELS = [
+  'gemini-nano-banana-3',
   'gemini-nano-banana-2.1',
   'gemini-3.1-flash-image',
   'gemini-3.1-flash-lite-image',

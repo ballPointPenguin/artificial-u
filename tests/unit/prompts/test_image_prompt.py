@@ -149,6 +149,8 @@ def test_slide_prompt_labels_references_and_encourages_shot_variety():
     assert "exactly the same outfit" in prompt
     assert "Vary the shot" in prompt
     assert "do not copy its camera angle" in prompt
+    assert "Prefer tight, cropped framing for graphics" in prompt
+    assert "NOT required in every image" in prompt
 
 
 def test_slide_prompt_without_slide_references_keeps_open_setting():

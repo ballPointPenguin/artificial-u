@@ -52,6 +52,7 @@ def test_sanitize_safety_keywords():
 @pytest.mark.parametrize(
     "model_name,backend",
     [
+        ("gemini-nano-banana-3", "gemini"),
         ("gemini-nano-banana-2.1", "gemini"),
         ("gemini-3.1-flash-lite-image", "gemini"),
         ("gpt-image-2", "openai"),
@@ -459,9 +460,10 @@ def test_default_image_model_is_nano_banana_2_1():
 
 
 @pytest.mark.asyncio
-async def test_generate_course_image_nano_banana_2_1_falls_back_to_lite(monkeypatch):
-    """nano-banana-2.1 retries itself (original + sanitized), then the Lite model."""
-    monkeypatch.setattr(get_settings(), "IMAGE_GENERATION_MODEL", "gemini-nano-banana-2.1")
+@pytest.mark.parametrize("model_name", ["gemini-nano-banana-2.1", "gemini-nano-banana-3"])
+async def test_generate_course_image_nano_banana_falls_back_to_lite(monkeypatch, model_name):
+    """nano-banana-2.1 / nano-banana-3 retry themselves (original + sanitized), then Lite."""
+    monkeypatch.setattr(get_settings(), "IMAGE_GENERATION_MODEL", model_name)
     storage_service = MagicMock()
     storage_service.images_bucket = "images"
 
@@ -481,8 +483,48 @@ async def test_generate_course_image_nano_banana_2_1_falls_back_to_lite(monkeypa
         call.kwargs["model_name_override"] for call in mock_generate_image.call_args_list
     ]
     assert models_used == [
-        "gemini-nano-banana-2.1",
-        "gemini-nano-banana-2.1",
+        model_name,
+        model_name,
+        "gemini-3.1-flash-lite-image",
+    ]
+
+
+@pytest.mark.asyncio
+async def test_generate_lecture_slide_image_nano_banana_3_falls_back_to_lite(monkeypatch):
+    """nano-banana-3 lecture slides try 4 progressive attempts, then fall back to Lite."""
+    monkeypatch.setattr(get_settings(), "IMAGE_GENERATION_MODEL", "gemini-nano-banana-3")
+    storage_service = MagicMock()
+    storage_service.images_bucket = "images"
+    storage_service.generate_lecture_image_key.return_value = "CS101/slide_1.png"
+    storage_service.upload_file = AsyncMock(return_value=(True, "https://storage/slide_1.png"))
+    storage_service.upload_content_log = AsyncMock(return_value=(True, "https://storage/log.json"))
+
+    image_service = ImageService(storage_service=storage_service)
+    monkeypatch.setattr(image_service.settings, "OPENAI_API_KEY", None)
+
+    mock_gen = AsyncMock(side_effect=[[], [], [], [], [b"png-bytes"]])
+    monkeypatch.setattr(image_service, "_generate_with_backend", mock_gen)
+
+    prof = MockProfessor(name="Dr. Ada", image_url="https://storage/prof.png")
+    course = MockCourse(id=1, code="CS101", title="Intro", description="d", level="Undergrad")
+
+    url = await image_service.generate_lecture_slide_image(
+        professor=prof,
+        course=course,
+        week_number=1,
+        lecture_order=1,
+        lecture_summary="Summary",
+        chunk_text="Chunk",
+        slot_idx=0,
+    )
+
+    assert url == "https://storage/slide_1.png"
+    models_used = [call.kwargs["model_name"] for call in mock_gen.call_args_list]
+    assert models_used == [
+        "gemini-nano-banana-3",
+        "gemini-nano-banana-3",
+        "gemini-nano-banana-3",
+        "gemini-nano-banana-3",
         "gemini-3.1-flash-lite-image",
     ]
 
@@ -495,6 +537,10 @@ async def test_generate_course_image_nano_banana_2_1_falls_back_to_lite(monkeypa
         ("gemini-3.1-flash-lite-image", "2K", "1K"),
         ("gemini-nano-banana-2.1", "512", "1K"),
         ("gemini-nano-banana-2.1", "2K", "2K"),
+        ("gemini-nano-banana-2.1", "8K", "4K"),
+        ("gemini-nano-banana-3", "512", "1K"),
+        ("gemini-nano-banana-3", "1K", "1K"),
+        ("gemini-nano-banana-3", "8K", "8K"),
         ("gemini-3-pro-image", "512", "1K"),
     ],
 )
