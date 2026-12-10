@@ -107,9 +107,10 @@ _GEMINI_IMAGE_SIZES: Dict[str, Tuple[str, ...]] = {
     "gemini-3.1-flash-image": ("512", "1K", "2K", "4K"),
     "gemini-3.1-flash-lite-image": ("1K",),
     "gemini-nano-banana-2.1": ("1K", "2K", "4K"),
+    "gemini-nano-banana-3": ("1K", "2K", "4K", "8K"),
     "gemini-3-pro-image": ("1K", "2K", "4K"),
 }
-_IMAGE_SIZE_ORDER = ("512", "1K", "2K", "4K")
+_IMAGE_SIZE_ORDER = ("512", "1K", "2K", "4K", "8K")
 
 
 def _coerce_gemini_image_size(model_name: str, image_size: str) -> str:
@@ -696,7 +697,11 @@ class ImageService:
         sibling = None
         if primary_model == "gemini-3.1-flash-lite-image":
             sibling = "gemini-3.1-flash-image"
-        elif primary_model in {"gemini-3.1-flash-image", "gemini-nano-banana-2.1"}:
+        elif primary_model in {
+            "gemini-3.1-flash-image",
+            "gemini-nano-banana-2.1",
+            "gemini-nano-banana-3",
+        }:
             sibling = "gemini-3.1-flash-lite-image"
         if sibling:
             attempts.append(
@@ -912,7 +917,11 @@ class ImageService:
                     "desc": "fallback to gemini-3.1-flash-image, no references, sanitized text",
                 }
             )
-        elif primary_model in {"gemini-3.1-flash-image", "gemini-nano-banana-2.1"}:
+        elif primary_model in {
+            "gemini-3.1-flash-image",
+            "gemini-nano-banana-2.1",
+            "gemini-nano-banana-3",
+        }:
             # Attempt 5: Try lite model as fallback (different safety constraints/capacity)
             attempts.append(
                 {
