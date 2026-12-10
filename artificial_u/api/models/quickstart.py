@@ -31,7 +31,7 @@ class QuickstartStartRequest(BaseModel):
     )
     language: Optional[str] = Field(
         None,
-        description="Language code (e.g., 'en', 'fr')",
+        description="Language code (e.g., 'en', 'fr', 'es')",
     )
 
 

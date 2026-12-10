@@ -52,7 +52,7 @@ async def list_professors(
     specialization: Optional[str] = Query(
         None, description="Filter by specialization (partial match)"
     ),
-    language: str = Query("en", description="Content language sandbox (e.g., 'en', 'fr')"),
+    language: str = Query("en", description="Content language sandbox (e.g., 'en', 'fr', 'es')"),
     service: ProfessorApiService = Depends(get_professor_api_service),
 ):
     """

@@ -560,6 +560,7 @@ export const fr = {
     contentLanguageAuto: "Auto (suivre l'interface)",
     contentLanguageEn: 'English',
     contentLanguageFr: 'Français',
+    contentLanguageEs: 'Español',
   },
 
   // Admin Dashboard

@@ -51,7 +51,7 @@ class CourseBase(BaseModel):
         None,
         description="Optional user-provided notes to guide content generation for this course",
     )
-    language: Optional[str] = Field(None, description="Language code (e.g., 'en', 'fr')")
+    language: Optional[str] = Field(None, description="Language code (e.g., 'en', 'fr', 'es')")
     settings: Optional[CourseSettings] = Field(
         None, description="Per-course settings, e.g. a lecture generation model override"
     )
@@ -145,7 +145,7 @@ class TagBrief(BaseModel):
     id: int = Field(..., description="Tag ID")
     slug: str = Field(..., description="URL-safe tag identifier, unique per language")
     name: str = Field(..., description="Tag display name in its content language")
-    language: str = Field(..., description="Content language of the tag (e.g., 'en', 'fr')")
+    language: str = Field(..., description="Content language of the tag (e.g., 'en', 'fr', 'es')")
 
 
 class TagsUpdate(BaseModel):

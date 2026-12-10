@@ -558,6 +558,7 @@ export const en = {
     contentLanguageAuto: 'Auto (follow UI)',
     contentLanguageEn: 'English',
     contentLanguageFr: 'Français',
+    contentLanguageEs: 'Español',
   },
 
   // Admin Dashboard

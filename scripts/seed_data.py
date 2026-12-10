@@ -114,10 +114,60 @@ FACULTIES_FR = [
     },
 ]
 
+FACULTIES_ES = [
+    {
+        "name": "Artes y Humanidades",
+        "language": "es",
+        "description": (
+            "El estudio de la cultura humana, la creatividad y el pensamiento a través de la filosofía, "
+            "la literatura, el arte, la religión y las lenguas. Explora cuestiones de sentido, valor, "
+            "belleza y la condición humana a lo largo del tiempo y las civilizaciones."
+        ),
+    },
+    {
+        "name": "Ciencias Naturales",
+        "language": "es",
+        "description": (
+            "La investigación del mundo natural mediante la observación empírica y la experimentación. "
+            "Abarca las ciencias de la vida, las ciencias de la Tierra y del medio ambiente, las ciencias "
+            "físicas y el estudio de la mente y el cerebro. De la cosmología a la ecología, "
+            "de la geología a la neurociencia."
+        ),
+    },
+    {
+        "name": "Tecnología e Informática",
+        "language": "es",
+        "description": (
+            "La teoría y la práctica de la computación, los sistemas de información y las tecnologías "
+            "emergentes. Incluye la inteligencia artificial, las matemáticas, la ciencia de datos y las "
+            "aplicaciones de la tecnología para transformar la sociedad y resolver problemas complejos."
+        ),
+    },
+    {
+        "name": "Ciencias Sociales e Históricas",
+        "language": "es",
+        "description": (
+            "El estudio sistemático de las sociedades humanas, las instituciones y el desarrollo histórico. "
+            "Examina las estructuras sociales, los patrones culturales, los sistemas económicos, la "
+            "organización política y las fuerzas que moldean las comunidades humanas en el tiempo y el espacio."
+        ),
+    },
+    {
+        "name": "Curiosidades y Esoterismo",
+        "language": "es",
+        "description": (
+            "Un espacio para la exploración interdisciplinaria, las indagaciones poco convencionales y "
+            "los temas que trascienden las fronteras académicas tradicionales. Donde lo insólito, "
+            "lo especializado y lo experimental encuentran su lugar."
+        ),
+    },
+]
+
 # All faculty sets indexed by language code
 ALL_FACULTIES = {
     "en": FACULTIES_EN,
     "fr": FACULTIES_FR,
+    "es": FACULTIES_ES,
 }
 
 

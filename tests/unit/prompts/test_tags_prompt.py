@@ -2,6 +2,7 @@
 
 import pytest
 
+from artificial_u.prompts.es.tags import get_course_tags_prompt as get_course_tags_prompt_es
 from artificial_u.prompts.fr.tags import get_course_tags_prompt as get_course_tags_prompt_fr
 from artificial_u.prompts.tags import MAX_TOPIC_TITLES, get_course_tags_prompt
 
@@ -69,3 +70,20 @@ def test_tags_prompt_french_mirror():
     assert "Apprentissage Automatique" in prompt
     assert "<tags>" in prompt
     assert "Générez des tags" in prompt
+
+
+@pytest.mark.unit
+def test_tags_prompt_spanish_mirror():
+    """The Spanish module produces Spanish instructions with the same slots."""
+    prompt = get_course_tags_prompt_es(
+        COURSE_DATA,
+        department_name="Informática",
+        topic_titles=["Algoritmos de búsqueda"],
+        existing_tags=["Aprendizaje Automático"],
+    )
+
+    assert "CS101" in prompt
+    assert "Informática" in prompt
+    assert "Aprendizaje Automático" in prompt
+    assert "<tags>" in prompt
+    assert "Genera etiquetas temáticas" in prompt

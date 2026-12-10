@@ -28,7 +28,7 @@ class TagResponse(BaseModel):
     id: int
     slug: str = Field(..., description="URL-safe tag identifier, unique per language")
     name: str = Field(..., description="Display name in the tag's content language")
-    language: str = Field(..., description="Content language of the tag (e.g., 'en', 'fr')")
+    language: str = Field(..., description="Content language of the tag (e.g., 'en', 'fr', 'es')")
     course_count: int = Field(..., description="Number of published courses carrying the tag")
 
 
@@ -58,7 +58,7 @@ class TagsBackfillResponse(BaseModel):
     ),
 )
 async def list_tags(
-    language: str = Query("en", description="Content language sandbox (e.g., 'en', 'fr')"),
+    language: str = Query("en", description="Content language sandbox (e.g., 'en', 'fr', 'es')"),
     q: Optional[str] = Query(None, description="Optional name prefix filter"),
     limit: int = Query(100, ge=1, le=500, description="Maximum number of tags"),
     tags: Optional[List[str]] = Query(

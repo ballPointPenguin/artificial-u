@@ -88,7 +88,7 @@ async def list_courses(
             "published courses."
         ),
     ),
-    language: str = Query("en", description="Content language sandbox (e.g., 'en', 'fr')"),
+    language: str = Query("en", description="Content language sandbox (e.g., 'en', 'fr', 'es')"),
     tags: Optional[List[str]] = Query(
         None,
         description="Filter by tag slugs; repeat the parameter for AND semantics",
@@ -699,9 +699,9 @@ async def update_course_tags(
         )
     verify_asset_ownership(student.id, course.created_by, student.role, "course")
 
-    language = (course.language or "en").lower()[:2]
-    if language not in ("en", "fr"):
-        language = "en"
+    from artificial_u.prompts import resolve_prompt_language
+
+    language = resolve_prompt_language(course.language)
     tags = repository_factory.tag.get_or_create_by_names(tags_data.tags, language=language)
     saved = repository_factory.tag.set_course_tags(course_id, [tag.id for tag in tags])
     return [TagBrief.model_validate(tag.model_dump()) for tag in saved]
