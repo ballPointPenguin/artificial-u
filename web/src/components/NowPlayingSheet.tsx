@@ -1,6 +1,6 @@
 import { Portal } from '@solidjs/web'
 import { ChevronDown, FastForward, ImageIcon, Pause, Play, Rewind, X } from 'lucide-solid'
-import { type Component, createEffect, createSignal, onSettled, Show } from 'solid-js'
+import { type Component, createEffect, Show } from 'solid-js'
 import { useAudioPlayer } from '../utils/audio-player-context.jsx'
 import { CaptionWindow } from './lectures/CaptionWindow.jsx'
 import { LectureSlideshow } from './lectures/LectureSlideshow.jsx'
@@ -15,7 +15,7 @@ const formatTime = (seconds: number): string => {
   return h > 0 ? `${String(h)}:${pad(m)}:${pad(s)}` : `${String(m)}:${pad(s)}`
 }
 
-const NowPlayingSheetPanel: Component<{ view: 'docked' | 'overlay' }> = (props) => {
+const NowPlayingSheetPanel: Component = () => {
   const player = useAudioPlayer()
   const track = () => player.currentTrack()!
 
@@ -38,21 +38,15 @@ const NowPlayingSheetPanel: Component<{ view: 'docked' | 'overlay' }> = (props) 
     return parts.length ? parts.join(' · ') : (t.subtitle ?? null)
   }
 
-  const isDocked = () => props.view === 'docked'
-
   return (
     <section
-      role={isDocked() ? 'complementary' : 'dialog'}
+      role="dialog"
       aria-label="Now Playing"
-      aria-modal={isDocked() ? false : 'true'}
-      class={
-        isDocked()
-          ? 'flex h-dvh min-h-0 w-[min(38rem,45vw)] max-w-full shrink-0 self-start sticky top-0 max-h-dvh flex-col border-l border-border bg-background text-foreground shadow-2xl'
-          : 'fixed inset-0 z-50 flex min-h-0 flex-col bg-background text-foreground shadow-2xl'
-      }
+      aria-modal="true"
+      class="fixed inset-0 z-50 flex min-h-0 flex-col bg-background text-foreground shadow-2xl"
     >
       {/* Header */}
-      <header class="flex shrink-0 items-start gap-3 px-4 py-3 sm:px-6 border-b border-border/60 bg-surface">
+      <header class="flex shrink-0 items-center gap-3 px-4 py-3 sm:px-6 border-b border-border/60 bg-surface">
         <button
           type="button"
           onClick={() => {
@@ -106,38 +100,44 @@ const NowPlayingSheetPanel: Component<{ view: 'docked' | 'overlay' }> = (props) 
         </button>
       </header>
 
-      {/* Body: stage stays pinned, captions scroll within themselves */}
-      <div class="flex flex-1 basis-0 flex-col min-h-0 overflow-hidden px-4 sm:px-6 py-4 gap-4 bg-background">
-        <Show
-          when={track().imagesTimelineUrl}
-          fallback={
-            <div
-              class="mx-auto w-[min(100%,50vh)] max-w-full aspect-square shrink-0 rounded-lg border border-dashed border-border/60
-                     bg-surface flex items-center justify-center"
-              aria-hidden="true"
+      {/* Body: stacked on narrow/portrait viewports, side-by-side on wide displays */}
+      <div class="now-playing-stage-container flex-1 basis-0 min-h-0 overflow-hidden bg-background">
+        <div class="now-playing-stage">
+          <div class="now-playing-visual">
+            <Show
+              when={track().imagesTimelineUrl}
+              fallback={
+                <div
+                  class="now-playing-visual-frame mx-auto aspect-square shrink-0 rounded-lg border border-dashed border-border/60
+                         bg-surface flex items-center justify-center"
+                  aria-hidden="true"
+                >
+                  <div class="flex flex-col items-center gap-2 text-muted">
+                    <ImageIcon class="h-10 w-10 opacity-60" />
+                    <p class="text-xs font-serif italic">Visuals coming soon</p>
+                  </div>
+                </div>
+              }
             >
-              <div class="flex flex-col items-center gap-2 text-muted">
-                <ImageIcon class="h-10 w-10 opacity-60" />
-                <p class="text-xs font-serif italic">Visuals coming soon</p>
-              </div>
-            </div>
-          }
-        >
-          {(imagesTimelineUrl) => <LectureSlideshow imagesTimelineUrl={imagesTimelineUrl()} />}
-        </Show>
+              {(imagesTimelineUrl) => <LectureSlideshow imagesTimelineUrl={imagesTimelineUrl()} />}
+            </Show>
+          </div>
 
-        <Show
-          when={track().timelineUrl}
-          fallback={
-            <div class="rounded-lg border border-border/60 bg-surface p-6 text-center">
-              <p class="text-muted font-serif italic">
-                No synchronized captions for this lecture yet.
-              </p>
-            </div>
-          }
-        >
-          {(timelineUrl) => <CaptionWindow timelineUrl={timelineUrl()} class="min-h-0 flex-1" />}
-        </Show>
+          <Show
+            when={track().timelineUrl}
+            fallback={
+              <div class="flex flex-1 min-h-0 min-w-0 items-center justify-center rounded-lg border border-border/60 bg-surface p-6 text-center">
+                <p class="text-muted font-serif italic">
+                  No synchronized captions for this lecture yet.
+                </p>
+              </div>
+            }
+          >
+            {(timelineUrl) => (
+              <CaptionWindow timelineUrl={timelineUrl()} class="min-h-0 min-w-0 flex-1" />
+            )}
+          </Show>
+        </div>
       </div>
 
       {/* Transport footer — custom controls driving the shared audio via context. */}
@@ -211,29 +211,13 @@ const NowPlayingSheetPanel: Component<{ view: 'docked' | 'overlay' }> = (props) 
 /**
  * NowPlayingSheet
  *
- * On narrow viewports the player is a full-screen sheet (portalled above the
- * app with a scrim). At `lg+` the player docks as a right-hand column in the
- * layout so the main content reflows to the remaining width instead of sitting
- * underneath a fixed overlay.
+ * Full-screen player overlay across all viewports. On wide/landscape displays
+ * the 1:1 visual fills the stage height on the left with animated captions on
+ * the right; on narrow/portrait viewports they stack vertically. Minimizing
+ * collapses back to the bottom PersistentAudioPlayer band.
  */
 export const NowPlayingSheet: Component = () => {
   const player = useAudioPlayer()
-
-  const [isLg, setIsLg] = createSignal(
-    typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
-  )
-
-  onSettled(() => {
-    const mq = window.matchMedia('(min-width: 1024px)')
-    const sync = () => {
-      setIsLg(mq.matches)
-    }
-    sync()
-    mq.addEventListener('change', sync)
-    return () => {
-      mq.removeEventListener('change', sync)
-    }
-  })
 
   // Close on Escape
   createEffect(
@@ -253,14 +237,11 @@ export const NowPlayingSheet: Component = () => {
     }
   )
 
-  // Lock body scroll while the mobile fullscreen sheet is open
+  // Lock body scroll while the full-screen sheet is open
   createEffect(
     () => player.isExpanded(),
     (expanded) => {
       if (!expanded) return
-      // Only lock on narrow viewports where the sheet is full-screen
-      const mq = window.matchMedia('(max-width: 1023px)')
-      if (!mq.matches) return
       const prev = document.body.style.overflow
       document.body.style.overflow = 'hidden'
       return () => {
@@ -271,24 +252,9 @@ export const NowPlayingSheet: Component = () => {
 
   return (
     <Show when={player.isExpanded() && player.currentTrack()}>
-      <Show
-        when={isLg()}
-        fallback={
-          <Portal>
-            <button
-              type="button"
-              aria-label="Close Now Playing"
-              onClick={() => {
-                player.collapse()
-              }}
-              class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
-            />
-            <NowPlayingSheetPanel view="overlay" />
-          </Portal>
-        }
-      >
-        <NowPlayingSheetPanel view="docked" />
-      </Show>
+      <Portal>
+        <NowPlayingSheetPanel />
+      </Portal>
     </Show>
   )
 }
