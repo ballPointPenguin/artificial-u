@@ -617,4 +617,59 @@
       --media-range-thumb-width: 16px;
     }
   }
+
+  /* Now Playing full-screen stage: stacked on portrait/narrow viewports,
+     full-height 1:1 visual on the left + captions on the right on wide displays. */
+  .now-playing-stage-container {
+    container: now-playing / size;
+  }
+
+  .now-playing-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 1rem;
+  }
+
+  .now-playing-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    inline-size: 100%;
+  }
+
+  .now-playing-visual-frame {
+    inline-size: min(100%, 55cqh);
+    max-inline-size: 100%;
+  }
+
+  @media (width >= 640px) {
+    .now-playing-stage {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @container now-playing (inline-size >= 720px) and (aspect-ratio >= 5 / 4) {
+    .now-playing-stage {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 1.5rem;
+      padding: 1.5rem;
+    }
+
+    .now-playing-visual {
+      inline-size: auto;
+      block-size: 100%;
+      justify-content: center;
+    }
+
+    .now-playing-visual-frame {
+      /* Full stage height minus padding + attribution line, capped so the
+         caption panel on the right always retains comfortable reading width. */
+      inline-size: min(calc(100cqh - 5rem), calc(100cqw - 24rem));
+    }
+  }
 }

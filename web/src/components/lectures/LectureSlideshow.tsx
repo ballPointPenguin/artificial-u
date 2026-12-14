@@ -90,12 +90,12 @@ export const LectureSlideshow: Component<LectureSlideshowProps> = (props) => {
     }
   )
 
-  // Stage is 1:1. Cap max edge with min(100%, 50vh) so a fixed max-height (e.g. max-h-[40vh])
-  // does not collapse the box to a wide strip; letterbox in <img> via object-contain.
+  // Stage is 1:1. Sizing is driven by `.now-playing-visual-frame` via container query units
+  // so it fills the available height on wide displays and stays balanced when stacked.
   return (
-    <div class="flex flex-col items-center">
+    <div class="flex w-full flex-col items-center">
       <div
-        class={`relative mx-auto w-[min(100%,50vh)] max-w-full aspect-square shrink-0 overflow-hidden rounded-lg border border-border/60 bg-surface ${
+        class={`now-playing-visual-frame relative mx-auto aspect-square shrink-0 overflow-hidden rounded-lg border border-border/60 bg-surface ${
           props.class ?? ''
         }`}
       >

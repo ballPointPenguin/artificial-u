@@ -52,10 +52,8 @@ const Layout: Component<RouteSectionProps> = (props) => {
       </header>
 
       <div class="flex min-h-0 flex-1 flex-col">
-        <div class="flex min-h-0 flex-1 flex-col lg:flex-row lg:items-start">
-          <main class="min-w-0 flex-1">{props.children}</main>
-          <NowPlayingSheet />
-        </div>
+        <main class="min-w-0 flex-1">{props.children}</main>
+        <NowPlayingSheet />
       </div>
 
       <Footer />
