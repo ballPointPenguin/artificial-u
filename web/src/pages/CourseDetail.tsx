@@ -18,6 +18,7 @@ import CourseStatusBadge from '../components/courses/CourseStatusBadge.jsx'
 import TagChip from '../components/courses/TagChip.jsx'
 import TagEditModal from '../components/courses/TagEditModal.jsx'
 import type { CourseFormData } from '../components/courses/types.jsx'
+import { LectureListenToggle } from '../components/lectures/LectureListenToggle.jsx'
 import { Alert, Button, MagicButton, MetadataInfo, ShareButton } from '../components/ui'
 import { useTranslations } from '../i18n'
 import { useAudioPlayer } from '../utils/audio-player-context.jsx'
@@ -212,8 +213,13 @@ const TopicsList: Component<{
                             <p class="text-parchment-400 text-sm mt-1">{lecture?.title}</p>
                           </Show>
                         </a>
-                        <Show when={lecture && (lecture.audio_url || lecture.transcript_url)}>
+                        <Show when={lecture}>
                           <div class="flex items-center gap-2 shrink-0">
+                            <Show when={lecture}>
+                              {(lectureData) => (
+                                <LectureListenToggle lectureId={lectureData().id} />
+                              )}
+                            </Show>
                             <Show when={lecture?.audio_url}>
                               <button
                                 class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-parchment-800/40 text-mystic-300 hover:text-mystic-200 hover:border-mystic-400 hover:bg-mystic-500/10 transition-colors"
@@ -273,7 +279,13 @@ const TopicsList: Component<{
                                 <Download class="h-4 w-4" />
                               </a>
                             </Show>
-                            <Show when={lecture}>
+                            <Show
+                              when={
+                                lecture && (lecture.audio_url || lecture.transcript_url)
+                                  ? lecture
+                                  : undefined
+                              }
+                            >
                               {(lectureData) => (
                                 <a
                                   href={`/courses/${String(props.courseId)}/lectures/${String(lectureData().id)}`}

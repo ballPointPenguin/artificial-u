@@ -1,6 +1,7 @@
 import { createSignal, For, Show } from 'solid-js'
 import type { RecentLecture } from '../api/types.js'
 import { useAudioPlayer } from '../utils/audio-player-context.jsx'
+import { LectureListenToggle } from './lectures/LectureListenToggle.jsx'
 
 interface FeaturedLectureCarouselProps {
   lectures: RecentLecture[]
@@ -88,6 +89,7 @@ export function FeaturedLectureCarousel(props: FeaturedLectureCarouselProps) {
               <div class="flex-1 min-w-0">
                 <h3 class="font-display text-lg text-foreground leading-snug">{lecture().title}</h3>
               </div>
+              <LectureListenToggle lectureId={lecture().id} />
             </div>
 
             {/* Meta: week, course, duration */}

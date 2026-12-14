@@ -3,6 +3,7 @@ import { ChevronDown, FastForward, ImageIcon, Pause, Play, Rewind, X } from 'luc
 import { type Component, createEffect, Show } from 'solid-js'
 import { useAudioPlayer } from '../utils/audio-player-context.jsx'
 import { CaptionWindow } from './lectures/CaptionWindow.jsx'
+import { LectureListenToggle } from './lectures/LectureListenToggle.jsx'
 import { LectureSlideshow } from './lectures/LectureSlideshow.jsx'
 
 const formatTime = (seconds: number): string => {
@@ -72,6 +73,10 @@ const NowPlayingSheetPanel: Component = () => {
             <p class="text-xs text-muted truncate">{track().subtitle}</p>
           </Show>
         </div>
+
+        <Show when={track().lectureId}>
+          {(lectureId) => <LectureListenToggle lectureId={lectureId()} />}
+        </Show>
 
         <Show when={courseHref()}>
           {(href) => (

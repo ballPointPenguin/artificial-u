@@ -385,7 +385,9 @@ class TestLectureRepository:
 
         # Verify
         assert result == 2
-        assert any(call.args and call.args[0] is LectureModel for call in mock_session.query.call_args_list)
+        assert any(
+            call.args and call.args[0] is LectureModel for call in mock_session.query.call_args_list
+        )
         query_mock.filter_by.assert_any_call(course_id=1)
         mock_session.commit.assert_called_once()
 
@@ -400,7 +402,9 @@ class TestLectureRepository:
 
         # Verify
         assert result == 2
-        assert any(call.args and call.args[0] is LectureModel for call in mock_session.query.call_args_list)
+        assert any(
+            call.args and call.args[0] is LectureModel for call in mock_session.query.call_args_list
+        )
         query_mock.filter_by.assert_any_call(topic_id=1)
         mock_session.commit.assert_called_once()
 

@@ -162,9 +162,7 @@ def test_listen_endpoints_require_auth():
     app.dependency_overrides.clear()
     with TestClient(app) as unauthenticated:
         listed = unauthenticated.get("/api/v1/students/me/lecture-listen-states?ids=1")
-        updated = unauthenticated.put(
-            "/api/v1/lectures/1/listen-state", json={"state": "partial"}
-        )
+        updated = unauthenticated.put("/api/v1/lectures/1/listen-state", json={"state": "partial"})
         progressed = unauthenticated.post(
             "/api/v1/lectures/1/listen-progress",
             json={"furthest_seconds": 4, "duration_seconds": 100, "ended": False},

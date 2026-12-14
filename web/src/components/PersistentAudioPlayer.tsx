@@ -1,10 +1,39 @@
 import { ChevronUp, X } from 'lucide-solid'
 import 'media-chrome'
 import { type Component, createEffect, createSignal, Show, untrack } from 'solid-js'
+import { useAuth } from '../auth/AuthProvider'
 import { useAudioPlayer } from '../utils/audio-player-context.jsx'
+import { listenStateFor, reportListenProgress } from '../utils/lecture-listen-state.js'
 
 export const PersistentAudioPlayer: Component = () => {
   const player = useAudioPlayer()
+  const auth = useAuth()
+  const furthestByLecture = new Map<number, number>()
+  const reporting = new Set<number>()
+
+  const reportPlayback = (audio: HTMLAudioElement, ended: boolean, force: boolean) => {
+    if (!auth.isAuthenticated()) return
+    const lectureId = player.currentTrack()?.lectureId
+    if (!lectureId) return
+
+    const current = audio.currentTime || 0
+    const furthest = Math.max(furthestByLecture.get(lectureId) ?? 0, current)
+    furthestByLecture.set(lectureId, furthest)
+    const duration = Number.isFinite(audio.duration) ? audio.duration : 0
+    const stored = listenStateFor(lectureId)
+    const nearEnd =
+      duration > 0 && furthest > 0 && (furthest >= duration * 0.9 || duration - furthest <= 5)
+    const crossedPartial = furthest >= 3 && stored === 'unheard'
+    const crossedComplete = stored !== 'complete' && (ended || nearEnd) && furthest > 0
+
+    if (!force && !crossedPartial && !crossedComplete) return
+    if (reporting.has(lectureId) && !force && !ended) return
+
+    reporting.add(lectureId)
+    void reportListenProgress(lectureId, furthest, duration, ended).finally(() => {
+      reporting.delete(lectureId)
+    })
+  }
 
   // Signal-backed ref so effects react when the <audio> element mounts/unmounts.
   // (It lives inside <Show when={currentTrack}>, so it is NOT available at first
@@ -58,12 +87,18 @@ export const PersistentAudioPlayer: Component = () => {
         player.setIsPlaying(false)
         player.setCurrentTime(initialAudio.currentTime || 0)
         player.saveCurrentTime()
+        reportPlayback(initialAudio, false, true)
       }
       const handleTimeUpdate = () => {
         player.setCurrentTime(initialAudio.currentTime || 0)
+        reportPlayback(initialAudio, false, false)
       }
       const handleDurationChange = () => {
         player.setDuration(initialAudio.duration || 0)
+        reportPlayback(initialAudio, false, false)
+      }
+      const handleEnded = () => {
+        reportPlayback(initialAudio, true, true)
       }
       const handleVolumeChange = () => {
         player.setVolume(initialAudio.volume || 0.7)
@@ -81,6 +116,7 @@ export const PersistentAudioPlayer: Component = () => {
       initialAudio.addEventListener('pause', handlePause)
       initialAudio.addEventListener('timeupdate', handleTimeUpdate)
       initialAudio.addEventListener('durationchange', handleDurationChange)
+      initialAudio.addEventListener('ended', handleEnded)
       initialAudio.addEventListener('volumechange', handleVolumeChange)
       initialAudio.addEventListener('loadedmetadata', handleLoadedMetadata)
       initialAudio.addEventListener('error', handleError)
@@ -90,6 +126,7 @@ export const PersistentAudioPlayer: Component = () => {
         initialAudio.removeEventListener('pause', handlePause)
         initialAudio.removeEventListener('timeupdate', handleTimeUpdate)
         initialAudio.removeEventListener('durationchange', handleDurationChange)
+        initialAudio.removeEventListener('ended', handleEnded)
         initialAudio.removeEventListener('volumechange', handleVolumeChange)
         initialAudio.removeEventListener('loadedmetadata', handleLoadedMetadata)
         initialAudio.removeEventListener('error', handleError)
@@ -134,6 +171,9 @@ export const PersistentAudioPlayer: Component = () => {
         pendingRestoreTime = null
         player.setCurrentTime(0)
         audio.currentTime = 0
+        if (track.lectureId) {
+          furthestByLecture.delete(track.lectureId)
+        }
       } else {
         const savedTime = untrack(() => player.currentTime())
         pendingRestoreTime = savedTime > 0.25 ? savedTime : null

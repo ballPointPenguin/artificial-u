@@ -108,6 +108,9 @@ export const ENDPOINTS = {
     clearSummary: (id: number) => `/v1/lectures/${String(id)}/summary`,
     uploadAudio: (id: number) => `/v1/lectures/${String(id)}/upload-audio`,
     recent: '/v1/lectures/recent',
+    listenStates: '/v1/students/me/lecture-listen-states',
+    listenState: (id: number) => `/v1/lectures/${String(id)}/listen-state`,
+    listenProgress: (id: number) => `/v1/lectures/${String(id)}/listen-progress`,
   },
   topics: {
     list: '/v1/topics',

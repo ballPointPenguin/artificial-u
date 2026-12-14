@@ -604,8 +604,7 @@ class LectureRepository(BaseRepository):
         """
         with self.get_session() as session:
             lecture_ids = [
-                row[0]
-                for row in session.query(LectureModel.id).filter_by(topic_id=topic_id).all()
+                row[0] for row in session.query(LectureModel.id).filter_by(topic_id=topic_id).all()
             ]
             self._delete_lecture_attributes(session, lecture_ids)
             result = session.query(LectureModel).filter_by(topic_id=topic_id).delete()

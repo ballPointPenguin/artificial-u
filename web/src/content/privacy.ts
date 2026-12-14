@@ -30,9 +30,9 @@ export type PrivacyContent = {
 
 export const privacy: PrivacyContent = {
   title: 'Privacy Policy',
-  lastUpdated: 'March 28, 2026',
+  lastUpdated: 'December 14, 2026',
   intro:
-    'We collect very little data about you. We don\u2019t sell it, we don\u2019t track you across the web, we don\u2019t show you ads. Most of this site works without an account. If you do create one, we store your email and username so you can log back in.\n\nThat\u2019s it. That\u2019s the privacy policy.',
+    'We collect very little data about you. We don\u2019t sell it, we don\u2019t track you across the web, we don\u2019t show you ads. Most of this site works without an account. If you do create one, we store your email and username so you can log back in, and we store lecture listening state for that account.\n\nThat\u2019s it. That\u2019s the privacy policy.',
   sections: [
     {
       heading: 'What We Collect (and Why)',
@@ -54,7 +54,8 @@ export const privacy: PrivacyContent = {
           subheading: 'If You Create an Account',
           paragraphs: [
             'Authentication: We use Auth0 for secure authentication. When you sign up, we require your email address (for login and account recovery) and a username (which you can set or change at any time). Auth0 may set cookies in your browser to keep you logged in. We don\u2019t control these cookies \u2014 they\u2019re part of Auth0\u2019s authentication system.',
-            'Profile data: We store your email and username on our servers so you can create courses, lectures, and professors. That\u2019s all we keep.',
+            'Profile data: We store your email and username on our servers so you can create courses, lectures, and professors.',
+            'Listening state: If you are signed in, we store whether you have listened to a lecture, including whether that listening is partial or complete. This stays on your account so the lecture can show that state. Listening while signed out is not stored on our servers.',
             'Preferences: Some display preferences (theme choice, volume settings, etc.) may be saved in your browser\u2019s local storage. This data never leaves your device.',
           ],
         },
@@ -62,11 +63,11 @@ export const privacy: PrivacyContent = {
           subheading: 'What We Don\u2019t Collect',
           paragraphs: [],
           items: [
-            'No browsing history: We don\u2019t track what you view, listen to, or download',
+            'No browsing history: We don\u2019t track what you view or download. Signed-in accounts store lecture listening state, as described above. Anonymous listening is not stored on our servers',
             'No behavioral tracking: We don\u2019t build profiles of your interests or habits',
             'No third-party tracking: No Facebook Pixel, no Google Analytics, no ad networks',
             'No precise location: We don\u2019t collect GPS data or precise geolocation',
-            'No personal data beyond email/username: We don\u2019t ask for your real name, address, phone number, or anything else',
+            'No personal data beyond the account: We don\u2019t ask for your real name, address, phone number, or anything else. A signed-in account also keeps its lecture listening state',
           ],
         },
       ],
@@ -76,6 +77,7 @@ export const privacy: PrivacyContent = {
       items: [
         'Email: To let you log in and (if necessary) reset your password. We won\u2019t email you marketing unless you explicitly opt in.',
         'Username: To attribute content you create (courses, lectures, professors) to your account.',
+        'Listening state: To show whether you have listened to a lecture, and whether that listening is partial or complete.',
         'Analytics: To understand traffic patterns and improve the site.',
       ],
       paragraphs: ['That\u2019s the complete list.'],

@@ -10,6 +10,7 @@ import type {
   SearchResponse,
   TopicSearchResult,
 } from '../api/types.js'
+import { LectureListenToggle } from '../components/lectures/LectureListenToggle.jsx'
 import { useI18n } from '../i18n/index.js'
 import { createResource } from '../utils/create-resource.js'
 
@@ -141,7 +142,10 @@ const Search: Component = () => {
                       href={`/courses/${String(lec.course_id)}/lectures/${String(lec.id)}`}
                       class="block bg-surface border border-border rounded-lg p-5 card-hover-lift"
                     >
-                      <h4 class="font-display text-foreground mb-1">{lec.title}</h4>
+                      <div class="flex items-start justify-between gap-3">
+                        <h4 class="font-display text-foreground mb-1">{lec.title}</h4>
+                        <LectureListenToggle lectureId={lec.id} />
+                      </div>
                       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                         <Show when={lec.course_code}>
                           <span>{lec.course_code}</span>

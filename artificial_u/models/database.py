@@ -378,9 +378,7 @@ class StudentContentAttributeModel(Base):
     __tablename__ = "student_content_attributes"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    student_id = Column(
-        Integer, ForeignKey("students.id", ondelete="CASCADE"), nullable=False
-    )
+    student_id = Column(Integer, ForeignKey("students.id", ondelete="CASCADE"), nullable=False)
     target_type = Column(String, nullable=False)
     target_id = Column(Integer, nullable=False)
     attribute = Column(String, nullable=False)

@@ -755,6 +755,9 @@ export const zh = {
     generateImages: '生成讲座图片',
     resumeImages: '恢复图片生成',
     uploadDisabledTooltip: '已存在讲座音频时禁用上传。请使用“重新生成音频”进行替换。',
+    listenStateUnheard: '未听。点击标记为部分听过。',
+    listenStatePartial: '部分听过。点击标记为已听完。',
+    listenStateComplete: '已听完。点击标记为未听。',
     confirmRegenerateAudio:
       '重新生成音频吗？这将替换讲座音频，重新生成单词时间轴，并重新映射现有的讲座图片时间轴。',
     confirmRegenerateTimeline:
