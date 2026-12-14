@@ -8,7 +8,7 @@ from sqlalchemy import ColumnElement, func, or_
 from sqlalchemy.orm import joinedload
 
 from artificial_u.models.core import Lecture
-from artificial_u.models.database import CourseModel, LectureModel
+from artificial_u.models.database import CourseModel, LectureModel, StudentContentAttributeModel
 from artificial_u.models.repositories.base import BaseRepository
 
 
@@ -536,6 +536,20 @@ class LectureRepository(BaseRepository):
 
             return self._to_model(db_lecture)
 
+    @staticmethod
+    def _delete_lecture_attributes(session, lecture_ids: List[int]) -> None:
+        """Remove per-student attributes that pointed at these lectures.
+
+        ``student_content_attributes.target_id`` has no foreign key, so lecture
+        deletion has to clear those rows explicitly.
+        """
+        if not lecture_ids:
+            return
+        session.query(StudentContentAttributeModel).filter(
+            StudentContentAttributeModel.target_type == "lecture",
+            StudentContentAttributeModel.target_id.in_(lecture_ids),
+        ).delete(synchronize_session=False)
+
     def delete(self, lecture_id: int) -> bool:
         """
         Delete a lecture.
@@ -552,6 +566,7 @@ class LectureRepository(BaseRepository):
             if not db_lecture:
                 return False
 
+            self._delete_lecture_attributes(session, [lecture_id])
             session.delete(db_lecture)
             session.commit()
 
@@ -568,6 +583,11 @@ class LectureRepository(BaseRepository):
             Number of lectures deleted
         """
         with self.get_session() as session:
+            lecture_ids = [
+                row[0]
+                for row in session.query(LectureModel.id).filter_by(course_id=course_id).all()
+            ]
+            self._delete_lecture_attributes(session, lecture_ids)
             result = session.query(LectureModel).filter_by(course_id=course_id).delete()
             session.commit()
             return result
@@ -583,6 +603,11 @@ class LectureRepository(BaseRepository):
             Number of lectures deleted
         """
         with self.get_session() as session:
+            lecture_ids = [
+                row[0]
+                for row in session.query(LectureModel.id).filter_by(topic_id=topic_id).all()
+            ]
+            self._delete_lecture_attributes(session, lecture_ids)
             result = session.query(LectureModel).filter_by(topic_id=topic_id).delete()
             session.commit()
             return result

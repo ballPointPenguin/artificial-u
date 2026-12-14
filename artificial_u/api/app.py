@@ -25,6 +25,7 @@ from artificial_u.api.routers.featured import router as featured_router
 from artificial_u.api.routers.health import router as health_router
 from artificial_u.api.routers.index import router as index_router
 from artificial_u.api.routers.jobs import router as jobs_router
+from artificial_u.api.routers.lecture_listen import router as lecture_listen_router
 from artificial_u.api.routers.lectures import router as lectures_router
 from artificial_u.api.routers.preferences import router as preferences_router
 from artificial_u.api.routers.professors import router as professors_router
@@ -181,6 +182,7 @@ def create_application() -> FastAPI:
     app.include_router(featured_router, prefix="/api/v1")
     app.include_router(jobs_router, prefix="/api/v1")
     app.include_router(lectures_router, prefix="/api/v1")
+    app.include_router(lecture_listen_router, prefix="/api/v1")
     app.include_router(admin_elevenlabs_router, prefix="/api/v1")
     app.include_router(preferences_router, prefix="/api/v1")
     app.include_router(professors_router, prefix="/api/v1")

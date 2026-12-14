@@ -19,6 +19,9 @@ from artificial_u.models.repositories.lecture import LectureRepository
 from artificial_u.models.repositories.preference import PreferenceRepository
 from artificial_u.models.repositories.professor import ProfessorRepository
 from artificial_u.models.repositories.student import StudentRepository
+from artificial_u.models.repositories.student_content_attribute import (
+    StudentContentAttributeRepository,
+)
 from artificial_u.models.repositories.tag import TagRepository
 from artificial_u.models.repositories.topic import TopicRepository
 from artificial_u.models.repositories.voice import VoiceRepository
@@ -155,6 +158,11 @@ class RepositoryFactory:
     def tag(self) -> TagRepository:
         """Get the tag repository."""
         return self.get_repository(TagRepository)
+
+    @property
+    def student_content_attribute(self) -> StudentContentAttributeRepository:
+        """Get the student content attribute repository."""
+        return self.get_repository(StudentContentAttributeRepository)
 
     def create_tables(self):
         """Create all database tables if they don't exist."""

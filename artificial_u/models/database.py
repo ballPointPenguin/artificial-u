@@ -366,6 +366,54 @@ class PreferenceModel(Base):
     )
 
 
+class StudentContentAttributeModel(Base):
+    """One quality of the relationship between a student and a content element.
+
+    ``target_type`` names the content table (``lecture`` today; courses or topics
+    later). ``target_id`` is that row's id and has no foreign key, because the
+    target table depends on ``target_type``. ``attribute`` names the quality
+    (``listen`` today; later values can include loved, flagged, or shared).
+    """
+
+    __tablename__ = "student_content_attributes"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    student_id = Column(
+        Integer, ForeignKey("students.id", ondelete="CASCADE"), nullable=False
+    )
+    target_type = Column(String, nullable=False)
+    target_id = Column(Integer, nullable=False)
+    attribute = Column(String, nullable=False)
+    value = Column(String, nullable=False)
+    details = Column(JSONB, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.now)
+    updated_at = Column(DateTime, nullable=False, default=datetime.now)
+
+    student = relationship("StudentModel")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "student_id",
+            "target_type",
+            "target_id",
+            "attribute",
+            name="uq_student_content_attributes_student_target_attribute",
+        ),
+        Index(
+            "idx_student_content_attributes_student_lookup",
+            "student_id",
+            "target_type",
+            "attribute",
+            "value",
+        ),
+        Index(
+            "idx_student_content_attributes_target",
+            "target_type",
+            "target_id",
+        ),
+    )
+
+
 class FeaturedItemModel(Base):
     """A featured item that appears on the homepage (lecture, professor, or department)."""
 
