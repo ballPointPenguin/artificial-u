@@ -689,6 +689,8 @@ export const es = {
     lecturesPerWeek: 'Lecciones por semana',
     totalWeeks: 'Semanas totales',
     editTopics: 'Editar Temas',
+    markAllListened: 'Marcar todas como escuchadas',
+    markAllNew: 'Marcar todas como nuevas',
     topicsForCourse: 'Temas de {code}: {title}',
     manageTopicsDescription: 'Administra los temas y la estructura del contenido de este curso.',
     topicGenerationInProgress:

@@ -685,6 +685,8 @@ export const fr = {
     lecturesPerWeek: 'Conférences par semaine',
     totalWeeks: 'Semaines totales',
     editTopics: 'Modifier les sujets',
+    markAllListened: 'Tout marquer comme écouté',
+    markAllNew: 'Tout marquer comme nouveau',
     topicsForCourse: 'Sujets de {code} : {title}',
     manageTopicsDescription: 'Gérer les sujets et la structure du contenu de ce cours.',
     topicGenerationInProgress:

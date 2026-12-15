@@ -110,6 +110,25 @@ export async function cycleListenState(lectureId: number): Promise<void> {
   }
 }
 
+export async function setManyListenStates(lectureIds: number[], state: ListenState): Promise<void> {
+  const targets = lectureIds.filter((id) => Number.isFinite(id) && listenStateFor(id) !== state)
+  if (targets.length === 0) return
+
+  const previous = new Map(targets.map((id) => [id, listenStateFor(id)] as const))
+  for (const id of targets) applyListenState(id, state)
+  try {
+    await Promise.all(
+      targets.map(async (id) => {
+        const saved: LectureListenState = await lectureListenService.setState(id, state)
+        applyListenState(id, saved.state)
+      })
+    )
+  } catch (error) {
+    for (const [id, prev] of previous) applyListenState(id, prev)
+    throw error
+  }
+}
+
 export async function reportListenProgress(
   lectureId: number,
   furthestSeconds: number,

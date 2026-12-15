@@ -669,6 +669,8 @@ export const zh = {
     lecturesPerWeek: '每周讲座数',
     totalWeeks: '总周数',
     editTopics: '编辑主题',
+    markAllListened: '全部标记为已听完',
+    markAllNew: '全部标记为未听',
     topicsForCourse: '{code} 的主题：{title}',
     manageTopicsDescription: '管理本课程的主题和内容结构。',
     topicGenerationInProgress: '主题生成进行中。完成后页面将自动更新。',
