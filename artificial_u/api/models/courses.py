@@ -201,6 +201,13 @@ class CourseResponse(CourseBase):
     lectures_with_audio_count: Optional[int] = Field(
         0, description="Number of lectures with audio files"
     )
+    lectures_listened_count: Optional[int] = Field(
+        0,
+        description=(
+            "Number of lectures the current student has marked complete "
+            "(partial listens are ignored)"
+        ),
+    )
     topics_count: Optional[int] = Field(0, description="Total number of topics in the course")
 
     class Config:

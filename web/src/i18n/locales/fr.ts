@@ -282,6 +282,8 @@ export const fr = {
     creator: 'Créateur',
     audioFiles: 'Fichiers Audio',
     audioCoverage: 'Couverture Audio',
+    listened: 'Écoutés',
+    listenedCoverage: 'Écoutés',
     updated: 'Mis à jour',
     viewCourse: 'Voir le cours →',
     loading: 'Chargement des cours...',

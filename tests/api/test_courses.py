@@ -303,6 +303,31 @@ def test_list_courses_with_sorting(client: TestClient, mock_api_service):
 
 
 @pytest.mark.unit
+def test_list_courses_sort_by_listen_count(client: TestClient, mock_api_service):
+    """Listen-count sort is forwarded so the Courses table can sort by numerator."""
+    response = client.get("/api/v1/courses?sort_by=listen_count&order=desc")
+    assert response.status_code == 200
+    data = response.json()
+    assert "lectures_listened_count" in data["items"][0]
+    mock_api_service["get_courses"].assert_called_once_with(
+        page=1,
+        size=10,
+        department_id=None,
+        professor_id=None,
+        level=None,
+        title=None,
+        created_by=None,
+        sort_by="listen_count",
+        order="desc",
+        student_id=None,
+        student_role=None,
+        include_hidden=False,
+        language="en",
+        tags=None,
+    )
+
+
+@pytest.mark.unit
 def test_list_courses_filter_by_created_by(client: TestClient, mock_api_service):
     """Test listing courses filtered by creator student ID (My Courses feature)."""
     # Simulate filtered response - only courses created by student 1

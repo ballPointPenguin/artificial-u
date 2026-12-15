@@ -1,6 +1,6 @@
 from typing import List, Optional, Tuple
 
-from sqlalchemy import ColumnElement, func, not_, or_
+from sqlalchemy import ColumnElement, and_, func, literal, not_, or_
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import joinedload, selectinload
 
@@ -12,11 +12,16 @@ from artificial_u.models.database import (
     DepartmentModel,
     LectureModel,
     ProfessorModel,
+    StudentContentAttributeModel,
     StudentModel,
     TagModel,
     TopicModel,
 )
 from artificial_u.models.repositories.base import BaseRepository
+from artificial_u.models.repositories.student_content_attribute import (
+    ATTRIBUTE_LISTEN,
+    TARGET_LECTURE,
+)
 from artificial_u.models.visibility import discoverable_courses
 
 # Sort fields that require an outer join on a related table (driven by sort_by value)
@@ -102,6 +107,7 @@ class CourseRepository(BaseRepository):
                 for tag in (getattr(db_course, "tags", None) or [])
             ],
             lectures_with_audio_count=0,
+            lectures_listened_count=0,
             topics_count=0,
         )
 
@@ -306,6 +312,88 @@ class CourseRepository(BaseRepository):
             session.refresh(db_course)
             return self._convert_course(db_course)
 
+    @staticmethod
+    def _lectures_listened_subquery(session, requesting_student_id: Optional[int]):
+        """
+        Distinct topics the student has marked listen=complete, per course.
+
+        Partial listens are ignored. Returns (subquery_or_None, selectable column).
+        """
+        if requesting_student_id is None:
+            return None, literal(0).label("listen_count")
+
+        lectures_listened_sq = (
+            session.query(
+                LectureModel.course_id,
+                func.count(func.distinct(LectureModel.topic_id)).label("listen_count"),
+            )
+            .join(
+                StudentContentAttributeModel,
+                and_(
+                    StudentContentAttributeModel.target_id == LectureModel.id,
+                    StudentContentAttributeModel.target_type == TARGET_LECTURE,
+                    StudentContentAttributeModel.attribute == ATTRIBUTE_LISTEN,
+                    StudentContentAttributeModel.value == "complete",
+                    StudentContentAttributeModel.student_id == requesting_student_id,
+                ),
+            )
+            .group_by(LectureModel.course_id)
+            .subquery()
+        )
+        return lectures_listened_sq, lectures_listened_sq.c.listen_count
+
+    @staticmethod
+    def _apply_list_filters(
+        query,
+        session,
+        *,
+        department_id: Optional[int],
+        professor_id: Optional[int],
+        level: Optional[str],
+        title: Optional[str],
+        created_by: Optional[int],
+        language: Optional[str],
+        tags: Optional[List[str]],
+        status: Optional[str],
+        include_own_hidden: bool,
+        requesting_student_id: Optional[int],
+    ):
+        """Apply list filters to a course query (mutates and returns query)."""
+        if department_id:
+            query = query.filter(CourseModel.department_id == department_id)
+        if professor_id:
+            query = query.filter(CourseModel.professor_id == professor_id)
+        if level:
+            query = query.filter(CourseModel.level == level)
+        if title:
+            query = query.filter(CourseModel.title.ilike(f"%{title}%"))
+        if created_by:
+            query = query.filter(CourseModel.created_by == created_by)
+        if language is not None:
+            query = query.filter(CourseModel.language == language)
+        for tag_slug in tags or []:
+            query = query.filter(
+                CourseModel.id.in_(
+                    session.query(CourseTagModel.course_id)
+                    .join(TagModel, TagModel.id == CourseTagModel.tag_id)
+                    .filter(TagModel.slug == tag_slug)
+                )
+            )
+
+        if status:
+            if include_own_hidden and requesting_student_id:
+                query = query.filter(
+                    or_(
+                        CourseModel.status == status,
+                        (CourseModel.status == "hidden")
+                        & (CourseModel.created_by == requesting_student_id),
+                    )
+                )
+            else:
+                query = query.filter(CourseModel.status == status)
+
+        return query
+
     def list_and_count(
         self,
         page: int = 1,
@@ -355,12 +443,17 @@ class CourseRepository(BaseRepository):
                 .subquery()
             )
 
+            lectures_listened_sq, listen_count_column = self._lectures_listened_subquery(
+                session, requesting_student_id
+            )
+
             # Main query
             query = (
                 session.query(
                     CourseModel,
                     lectures_audio_sq.c.audio_count,
                     topics_sq.c.topics_count,
+                    listen_count_column,
                 )
                 .outerjoin(lectures_audio_sq, CourseModel.id == lectures_audio_sq.c.course_id)
                 .outerjoin(topics_sq, CourseModel.id == topics_sq.c.course_id)
@@ -371,44 +464,25 @@ class CourseRepository(BaseRepository):
                     selectinload(CourseModel.tags),
                 )
             )
-
-            # Filtering
-            if department_id:
-                query = query.filter(CourseModel.department_id == department_id)
-            if professor_id:
-                query = query.filter(CourseModel.professor_id == professor_id)
-            if level:
-                query = query.filter(CourseModel.level == level)
-            if title:
-                query = query.filter(CourseModel.title.ilike(f"%{title}%"))
-            if created_by:
-                query = query.filter(CourseModel.created_by == created_by)
-            if language is not None:
-                query = query.filter(CourseModel.language == language)
-            for tag_slug in tags or []:
-                query = query.filter(
-                    CourseModel.id.in_(
-                        session.query(CourseTagModel.course_id)
-                        .join(TagModel, TagModel.id == CourseTagModel.tag_id)
-                        .filter(TagModel.slug == tag_slug)
-                    )
+            if lectures_listened_sq is not None:
+                query = query.outerjoin(
+                    lectures_listened_sq, CourseModel.id == lectures_listened_sq.c.course_id
                 )
 
-            # Status filtering with special handling for own hidden courses
-            if status:
-                if include_own_hidden and requesting_student_id:
-                    # Show courses with the specified status OR hidden courses owned by the user
-                    from sqlalchemy import or_
-
-                    query = query.filter(
-                        or_(
-                            CourseModel.status == status,
-                            (CourseModel.status == "hidden")
-                            & (CourseModel.created_by == requesting_student_id),
-                        )
-                    )
-                else:
-                    query = query.filter(CourseModel.status == status)
+            query = self._apply_list_filters(
+                query,
+                session,
+                department_id=department_id,
+                professor_id=professor_id,
+                level=level,
+                title=title,
+                created_by=created_by,
+                language=language,
+                tags=tags,
+                status=status,
+                include_own_hidden=include_own_hidden,
+                requesting_student_id=requesting_student_id,
+            )
 
             # Get total count before sorting and pagination
             total_count = query.count()
@@ -416,6 +490,11 @@ class CourseRepository(BaseRepository):
             # Sorting - explicit whitelist of supported sort columns.
             # Coalesce the two subquery counts so courses with no audio/topics
             # (NULL via OUTER JOIN) sort as 0 rather than as "largest".
+            listen_sort = (
+                func.coalesce(lectures_listened_sq.c.listen_count, 0)
+                if lectures_listened_sq is not None
+                else literal(0)
+            )
             sort_column_map = {
                 "code": CourseModel.code,
                 "title": CourseModel.title,
@@ -428,6 +507,7 @@ class CourseRepository(BaseRepository):
                 "creator": StudentModel.name,
                 "audio_count": func.coalesce(lectures_audio_sq.c.audio_count, 0),
                 "topics_count": func.coalesce(topics_sq.c.topics_count, 0),
+                "listen_count": listen_sort,
             }
 
             # Add the join required to sort by a related table's column
@@ -449,10 +529,11 @@ class CourseRepository(BaseRepository):
 
             # Process results into Course models
             courses = []
-            for course_model, audio_count, topics_count in results:
+            for course_model, audio_count, topics_count, listen_count in results:
                 course = Course.model_validate(course_model, from_attributes=True)
                 course.lectures_with_audio_count = audio_count or 0
                 course.topics_count = topics_count or 0
+                course.lectures_listened_count = listen_count or 0
                 courses.append(course)
 
             return courses, total_count

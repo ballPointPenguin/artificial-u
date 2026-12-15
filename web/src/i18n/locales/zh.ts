@@ -281,6 +281,8 @@ export const zh = {
     creator: '创建者',
     audioFiles: '音频文件',
     audioCoverage: '音频覆盖率',
+    listened: '已听',
+    listenedCoverage: '已听',
     updated: '已更新',
     viewCourse: '查看课程 →',
     loading: '正在加载课程...',
