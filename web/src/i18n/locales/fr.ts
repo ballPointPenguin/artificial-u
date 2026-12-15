@@ -758,9 +758,9 @@ export const fr = {
     resumeImages: "Reprendre la génération d'images",
     uploadDisabledTooltip:
       "Le téléversement est désactivé lorsque l'audio de la conférence existe déjà. Utilisez Régénérer l'Audio pour le remplacer.",
-    listenStateUnheard: 'Non écoutée. Cliquez pour la marquer comme partiellement écoutée.',
-    listenStatePartial: 'Partiellement écoutée. Cliquez pour la marquer comme écoutée.',
-    listenStateComplete: 'Écoutée. Cliquez pour la marquer comme non écoutée.',
+    listenStateUnheard: 'Non écoutée. Cliquez pour la marquer comme écoutée.',
+    listenStatePartial: 'Partiellement écoutée. Cliquez pour la marquer comme non écoutée.',
+    listenStateComplete: 'Écoutée. Cliquez pour la marquer comme partiellement écoutée.',
     confirmRegenerateAudio:
       "Régénérer l'audio ? Cela remplace l'audio de la conférence et régénérera la chronologie des mots, puis remappera la chronologie des images existante.",
     confirmRegenerateTimeline:

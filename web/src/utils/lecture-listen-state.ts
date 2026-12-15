@@ -14,8 +14,8 @@ let scheduled = false
 let ownerId: number | null = null
 
 export function nextListenState(state: ListenState): ListenState {
-  if (state === 'unheard') return 'partial'
-  if (state === 'partial') return 'complete'
+  if (state === 'unheard') return 'complete'
+  if (state === 'complete') return 'partial'
   return 'unheard'
 }
 

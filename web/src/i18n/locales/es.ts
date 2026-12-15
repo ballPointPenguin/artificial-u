@@ -779,9 +779,9 @@ export const es = {
     resumeImages: 'Reanudar generación de imágenes',
     uploadDisabledTooltip:
       'La subida está deshabilitada cuando ya existe el audio de la lección. Usa Regenerar Audio para reemplazarlo.',
-    listenStateUnheard: 'Sin escuchar. Haz clic para marcarla como escuchada en parte.',
-    listenStatePartial: 'Escuchada en parte. Haz clic para marcarla como escuchada.',
-    listenStateComplete: 'Escuchada. Haz clic para marcarla como sin escuchar.',
+    listenStateUnheard: 'Sin escuchar. Haz clic para marcarla como escuchada.',
+    listenStatePartial: 'Escuchada en parte. Haz clic para marcarla como sin escuchar.',
+    listenStateComplete: 'Escuchada. Haz clic para marcarla como escuchada en parte.',
     confirmRegenerateAudio:
       '¿Regenerar audio? Esto reemplaza el audio de la lección y regenerará la cronología de palabras, luego volverá a mapear la cronología de imágenes existente.',
     confirmRegenerateTimeline:

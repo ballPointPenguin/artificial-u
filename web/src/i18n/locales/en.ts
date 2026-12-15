@@ -754,9 +754,9 @@ export const en = {
     resumeImages: 'Resume Image Generation',
     uploadDisabledTooltip:
       'Upload is disabled when lecture audio already exists. Use Regenerate Audio to replace it.',
-    listenStateUnheard: 'Unheard. Click to mark as partially listened.',
-    listenStatePartial: 'Partially listened. Click to mark as listened.',
-    listenStateComplete: 'Listened. Click to mark as unheard.',
+    listenStateUnheard: 'Unheard. Click to mark as listened.',
+    listenStatePartial: 'Partially listened. Click to mark as unheard.',
+    listenStateComplete: 'Listened. Click to mark as partially listened.',
     confirmRegenerateAudio:
       'Regenerate audio? This replaces the lecture audio and will regenerate the word timeline, then remap the existing lecture image timeline.',
     confirmRegenerateTimeline:
