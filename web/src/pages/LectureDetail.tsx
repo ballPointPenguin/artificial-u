@@ -9,6 +9,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { RequireRole } from '../auth/RequireRole'
 import { LectureForm } from '../components/lectures/LectureForm.jsx'
 import { LectureListenToggle } from '../components/lectures/LectureListenToggle.jsx'
+import { AddToPlaylistButton } from '../components/playlist/AddToPlaylistButton.jsx'
 import {
   Alert,
   Button,
@@ -193,6 +194,7 @@ const LectureDetailView: Component<{
                   <span>{t().lectureDetail.download}</span>
                 </Button>
               </a>
+              <AddToPlaylistButton target={{ kind: 'lecture', lectureId: props.lecture.id }} />
             </Show>
           </div>
 

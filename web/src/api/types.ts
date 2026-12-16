@@ -780,6 +780,49 @@ export interface FeaturedItemCreate {
   display_order?: number
 }
 
+// Playlists
+export interface PlaylistItem {
+  id: number
+  playlist_id: number
+  lecture_id: number
+  position: number
+  keep_after_listen: boolean
+  created_at: string | null
+  lecture_title: string | null
+  lecture_audio_url: string | null
+  lecture_timeline_url: string | null
+  lecture_images_timeline_url: string | null
+  lecture_duration: number | null
+  course_id: number | null
+  course_code: string | null
+  course_title: string | null
+  topic_id: number | null
+  topic_title: string | null
+  topic_week: number | null
+  topic_order: number | null
+}
+
+export interface Playlist {
+  id: number
+  public_id: string
+  student_id: number
+  name: string
+  created_at: string | null
+  updated_at: string | null
+  items: PlaylistItem[]
+}
+
+export interface PlaylistItemCreate {
+  lecture_id?: number
+  course_id?: number
+}
+
+export interface LectureListenResult {
+  lecture_id: number
+  newly_listened: boolean
+  removed_from_playlist: number
+}
+
 // Stats
 export interface PlatformStats {
   course_count: number

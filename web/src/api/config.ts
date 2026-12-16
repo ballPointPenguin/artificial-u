@@ -161,6 +161,16 @@ export const ENDPOINTS = {
     detail: (id: number) => `/v1/featured/${String(id)}`,
     order: (id: number) => `/v1/featured/${String(id)}/order`,
   },
+  playlists: {
+    me: '/v1/playlists/me',
+    detail: (publicId: string) => `/v1/playlists/${encodeURIComponent(publicId)}`,
+    items: (publicId: string) => `/v1/playlists/${encodeURIComponent(publicId)}/items`,
+    item: (publicId: string, itemId: number) =>
+      `/v1/playlists/${encodeURIComponent(publicId)}/items/${String(itemId)}`,
+    reorder: (publicId: string) =>
+      `/v1/playlists/${encodeURIComponent(publicId)}/items/reorder`,
+    markListened: (lectureId: number) => `/v1/playlists/lectures/${String(lectureId)}/listened`,
+  },
   search: '/v1/search',
   stats: '/v1/stats',
   adminElevenLabs: {

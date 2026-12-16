@@ -419,3 +419,47 @@ class FeaturedItem(BaseModel):
     language: str = "en"
     display_order: int = 0
     created_at: Optional[datetime] = None
+
+
+class Playlist(BaseModel):
+    """A student's playlist (MVP: one per student)."""
+
+    id: Optional[int] = None
+    public_id: str
+    student_id: int
+    name: str = "My Playlist"
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
+
+class PlaylistItem(BaseModel):
+    """A lecture entry in a playlist."""
+
+    id: Optional[int] = None
+    playlist_id: int
+    lecture_id: int
+    position: int = 0
+    keep_after_listen: bool = False
+    created_at: Optional[datetime] = None
+    # Optional enrichment populated by repository joins
+    lecture_title: Optional[str] = None
+    lecture_audio_url: Optional[str] = None
+    lecture_timeline_url: Optional[str] = None
+    lecture_images_timeline_url: Optional[str] = None
+    lecture_duration: Optional[int] = None
+    course_id: Optional[int] = None
+    course_code: Optional[str] = None
+    course_title: Optional[str] = None
+    topic_id: Optional[int] = None
+    topic_title: Optional[str] = None
+    topic_week: Optional[int] = None
+    topic_order: Optional[int] = None
+
+
+class LectureListen(BaseModel):
+    """A student's completed listen of a lecture."""
+
+    id: Optional[int] = None
+    student_id: int
+    lecture_id: int
+    listened_at: Optional[datetime] = None

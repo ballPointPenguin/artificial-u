@@ -98,7 +98,10 @@ export const PersistentAudioPlayer: Component = () => {
         reportPlayback(initialAudio, false, false)
       }
       const handleEnded = () => {
+        // Advance listen state via the shared listen-progress API, then autoplay
+        // the next queued track when playing from a playlist.
         reportPlayback(initialAudio, true, true)
+        player.handleTrackEnded()
       }
       const handleVolumeChange = () => {
         player.setVolume(initialAudio.volume || 0.7)

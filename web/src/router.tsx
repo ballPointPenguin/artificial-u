@@ -31,6 +31,8 @@ const TopicDetail = lazy(() => import('./pages/TopicDetail'))
 const LectureDetail = lazy(() => import('./pages/LectureDetail'))
 const LectureCreate = lazy(() => import('./pages/LectureCreate'))
 const Profile = lazy(() => import('./pages/Profile'))
+const PlaylistsRedirect = lazy(() => import('./pages/PlaylistsRedirect'))
+const PlaylistDetail = lazy(() => import('./pages/PlaylistDetail'))
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'))
 const AdminIndex = lazy(() => import('./pages/admin/AdminIndex'))
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'))
@@ -117,6 +119,8 @@ export const Router = createRouter({
         { path: '/login', component: Login },
         { path: '/quickstart', component: withCreator(Quickstart) },
         { path: '/profile', component: withAuth(Profile) },
+        { path: '/playlists', component: withAuth(PlaylistsRedirect) },
+        { path: '/playlists/:publicId', component: withAuth(PlaylistDetail) },
         // Canonical admin jobs route is /admin/jobs; keep /jobs for compatibility
         { path: '/jobs', component: withAdmin(AdminJobs) },
         {

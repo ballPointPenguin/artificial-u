@@ -9,6 +9,7 @@ from artificial_u.models.repositories.factory import RepositoryFactory
 from artificial_u.models.repositories.faculty import FacultyRepository
 from artificial_u.models.repositories.featured import FeaturedItemRepository
 from artificial_u.models.repositories.lecture import LectureRepository
+from artificial_u.models.repositories.playlist import PlaylistRepository
 from artificial_u.models.repositories.professor import ProfessorRepository
 from artificial_u.models.repositories.student import StudentRepository
 from artificial_u.models.repositories.tag import TagRepository
@@ -22,6 +23,7 @@ __all__ = [
     "FacultyRepository",
     "FeaturedItemRepository",
     "LectureRepository",
+    "PlaylistRepository",
     "ProfessorRepository",
     "StudentRepository",
     "RepositoryFactory",

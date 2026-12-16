@@ -430,3 +430,65 @@ class FeaturedItemModel(Base):
             "item_type", "item_id", "language", name="uq_featured_items_type_id_language"
         ),
     )
+
+
+class PlaylistModel(Base):
+    """A student's playlist. MVP: one playlist per student (unique student_id)."""
+
+    __tablename__ = "playlists"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    # Opaque public identifier for URLs (avoids exposing student ids).
+    public_id = Column(String(32), nullable=False, unique=True)
+    student_id = Column(Integer, ForeignKey("students.id"), nullable=False, unique=True)
+    name = Column(String, nullable=False, default="My Playlist")
+    created_at = Column(DateTime, nullable=False, default=datetime.now)
+    updated_at = Column(DateTime, nullable=False, default=datetime.now)
+
+    student = relationship("StudentModel")
+    items = relationship(
+        "PlaylistItemModel",
+        back_populates="playlist",
+        cascade="all, delete-orphan",
+        order_by="PlaylistItemModel.position",
+    )
+
+
+class PlaylistItemModel(Base):
+    """A lecture entry in a playlist, ordered by position."""
+
+    __tablename__ = "playlist_items"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    playlist_id = Column(
+        Integer, ForeignKey("playlists.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    lecture_id = Column(Integer, ForeignKey("lectures.id", ondelete="CASCADE"), nullable=False)
+    position = Column(Integer, nullable=False, default=0)
+    # When True, finishing/listening does not auto-remove (added after already listened).
+    keep_after_listen = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.now)
+
+    playlist = relationship("PlaylistModel", back_populates="items")
+    lecture = relationship("LectureModel")
+
+    __table_args__ = (
+        UniqueConstraint("playlist_id", "lecture_id", name="uq_playlist_items_playlist_lecture"),
+        Index("ix_playlist_items_playlist_position", "playlist_id", "position"),
+    )
+
+
+class LectureListenModel(Base):
+    """Records that a student has finished listening to a lecture (completion only)."""
+
+    __tablename__ = "lecture_listens"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    student_id = Column(Integer, ForeignKey("students.id", ondelete="CASCADE"), nullable=False)
+    lecture_id = Column(Integer, ForeignKey("lectures.id", ondelete="CASCADE"), nullable=False)
+    listened_at = Column(DateTime, nullable=False, default=datetime.now)
+
+    __table_args__ = (
+        UniqueConstraint("student_id", "lecture_id", name="uq_lecture_listens_student_lecture"),
+        Index("ix_lecture_listens_student", "student_id"),
+    )
