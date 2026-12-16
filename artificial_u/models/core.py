@@ -262,6 +262,7 @@ class Course(BaseModel):
     tags: List[Tag] = Field(default_factory=list)
     # Audio/Topic Counts
     lectures_with_audio_count: Optional[int] = 0
+    lectures_listened_count: Optional[int] = 0
     topics_count: Optional[int] = 0
 
 

@@ -281,6 +281,8 @@ export const en = {
     creator: 'Creator',
     audioFiles: 'Audio Files',
     audioCoverage: 'Audio Coverage',
+    listened: 'Listened',
+    listenedCoverage: 'Listened',
     updated: 'Updated',
     viewCourse: 'View course →',
     loading: 'Loading courses...',
@@ -681,6 +683,8 @@ export const en = {
     lecturesPerWeek: 'Lectures per week',
     totalWeeks: 'Total weeks',
     editTopics: 'Edit Topics',
+    markAllListened: 'Mark all as Listened',
+    markAllNew: 'Mark all as New',
     topicsForCourse: 'Topics for {code}: {title}',
     manageTopicsDescription: 'Manage the topics and content structure for this course.',
     topicGenerationInProgress:
@@ -754,6 +758,9 @@ export const en = {
     resumeImages: 'Resume Image Generation',
     uploadDisabledTooltip:
       'Upload is disabled when lecture audio already exists. Use Regenerate Audio to replace it.',
+    listenStateUnheard: 'Unheard. Click to mark as listened.',
+    listenStatePartial: 'Partially listened. Click to mark as unheard.',
+    listenStateComplete: 'Listened. Click to mark as partially listened.',
     confirmRegenerateAudio:
       'Regenerate audio? This replaces the lecture audio and will regenerate the word timeline, then remap the existing lecture image timeline.',
     confirmRegenerateTimeline:

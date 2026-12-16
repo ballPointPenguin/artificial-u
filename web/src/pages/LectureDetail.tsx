@@ -8,6 +8,7 @@ import type { Lecture, LectureUpdate } from '../api/types.js'
 import { useAuth } from '../auth/AuthProvider'
 import { RequireRole } from '../auth/RequireRole'
 import { LectureForm } from '../components/lectures/LectureForm.jsx'
+import { LectureListenToggle } from '../components/lectures/LectureListenToggle.jsx'
 import {
   Alert,
   Button,
@@ -155,6 +156,8 @@ const LectureDetailView: Component<{
                 </Button>
               </a>
             </Show>
+
+            <LectureListenToggle lectureId={props.lecture.id} />
 
             {/* Audio actions: listen and download if available */}
             <Show when={props.lecture.audio_url}>

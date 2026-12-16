@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from '@solidjs/router'
 import { Download, FileText, Film, Headphones, LoaderCircle, Play } from 'lucide-solid'
-import { type Component, createSignal, For, Show } from 'solid-js'
+import { type Component, createEffect, createSignal, For, Show } from 'solid-js'
 import { courseService } from '../api/services/course-service.js'
 import { topicService } from '../api/services/topic-service.js'
 import type {
@@ -18,11 +18,18 @@ import CourseStatusBadge from '../components/courses/CourseStatusBadge.jsx'
 import TagChip from '../components/courses/TagChip.jsx'
 import TagEditModal from '../components/courses/TagEditModal.jsx'
 import type { CourseFormData } from '../components/courses/types.jsx'
+import { LectureListenToggle } from '../components/lectures/LectureListenToggle.jsx'
 import { Alert, Button, MagicButton, MetadataInfo, ShareButton } from '../components/ui'
 import { useTranslations } from '../i18n'
 import { useAudioPlayer } from '../utils/audio-player-context.jsx'
 import { createResource } from '../utils/create-resource.js'
 import { adoptJobHandoff } from '../utils/job-management.js'
+import {
+  bindListenStateOwner,
+  ensureListenStates,
+  listenStateFor,
+  setManyListenStates,
+} from '../utils/lecture-listen-state.js'
 
 const COURSE_CREATION_HANDOFF_KINDS = [
   'create_course',
@@ -134,6 +141,71 @@ const ProfessorInfo: Component<{
 }
 
 // Topics List Component
+const CourseListenBulkActions: Component<{
+  lectureIds: () => number[]
+}> = (props) => {
+  const t = useTranslations()
+  const auth = useAuth()
+  const [isMarkingListenStates, setIsMarkingListenStates] = createSignal(false)
+
+  createEffect(
+    () => ({
+      authenticated: auth.isAuthenticated(),
+      studentId: auth.student()?.id ?? null,
+      ids: props.lectureIds(),
+    }),
+    ({ authenticated, studentId, ids }) => {
+      if (!authenticated || studentId == null || ids.length === 0) return
+      bindListenStateOwner(studentId)
+      ensureListenStates(ids)
+    }
+  )
+
+  const hasNonComplete = () => props.lectureIds().some((id) => listenStateFor(id) !== 'complete')
+  const hasNonUnheard = () => props.lectureIds().some((id) => listenStateFor(id) !== 'unheard')
+
+  const markAll = async (state: 'complete' | 'unheard') => {
+    if (isMarkingListenStates()) return
+    setIsMarkingListenStates(true)
+    try {
+      await setManyListenStates(props.lectureIds(), state)
+    } finally {
+      setIsMarkingListenStates(false)
+    }
+  }
+
+  return (
+    <Show when={auth.isAuthenticated() && props.lectureIds().length > 0}>
+      <div class="flex flex-wrap items-center gap-2">
+        <Show when={hasNonComplete()}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isMarkingListenStates()}
+            onClick={() => {
+              void markAll('complete')
+            }}
+          >
+            {t().courseDetail.markAllListened}
+          </Button>
+        </Show>
+        <Show when={hasNonUnheard()}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isMarkingListenStates()}
+            onClick={() => {
+              void markAll('unheard')
+            }}
+          >
+            {t().courseDetail.markAllNew}
+          </Button>
+        </Show>
+      </div>
+    </Show>
+  )
+}
+
 const TopicsList: Component<{
   topicsData: () => TopicList | undefined
   lecturesData: () => CourseLecturesResponse | undefined
@@ -144,6 +216,12 @@ const TopicsList: Component<{
 }> = (props) => {
   const t = useTranslations()
   const audioPlayer = useAudioPlayer()
+
+  const lectureIds = () => {
+    const lecturesData = typeof props.lecturesData === 'function' ? props.lecturesData() : undefined
+    return (lecturesData?.lectures ?? []).map((lecture) => lecture.id)
+  }
+
   return (
     <Show
       when={!props.loading}
@@ -186,116 +264,130 @@ const TopicsList: Component<{
           }
 
           return (
-            <ul class="space-y-4">
-              <For each={sortedTopics}>
-                {(topic) => {
-                  const lecture = findLectureForTopic(topic.id)
-                  return (
-                    <li class="arcane-card p-4 hover:bg-parchment-800/20 transition-colors duration-200">
-                      <div class="flex items-start justify-between gap-4">
-                        <a
-                          href={`/courses/${String(props.courseId)}/topics/${String(topic.id)}`}
-                          class="flex-1 block"
-                        >
-                          <p class="text-parchment-300 text-sm mt-1">
-                            {t().courseDetail.week} {topic.week}
-                            <Show when={topic.order > 1}>
-                              {' '}
-                              • {t().courseDetail.topic} {topic.order}
-                            </Show>
-                          </p>
-                          <p class="text-parchment-100 font-serif">{topic.title}</p>
-                          <Show when={lecture}>
-                            <p class="text-parchment-400 text-sm mt-2">
-                              {t().courseDetail.lecture}
+            <div class="space-y-4">
+              <CourseListenBulkActions lectureIds={lectureIds} />
+              <ul class="space-y-4">
+                <For each={sortedTopics}>
+                  {(topic) => {
+                    const lecture = findLectureForTopic(topic.id)
+                    return (
+                      <li class="arcane-card p-4 hover:bg-parchment-800/20 transition-colors duration-200">
+                        <div class="flex items-start justify-between gap-4">
+                          <a
+                            href={`/courses/${String(props.courseId)}/topics/${String(topic.id)}`}
+                            class="flex-1 block"
+                          >
+                            <p class="text-parchment-300 text-sm mt-1">
+                              {t().courseDetail.week} {topic.week}
+                              <Show when={topic.order > 1}>
+                                {' '}
+                                • {t().courseDetail.topic} {topic.order}
+                              </Show>
                             </p>
-                            <p class="text-parchment-400 text-sm mt-1">{lecture?.title}</p>
-                          </Show>
-                        </a>
-                        <Show when={lecture && (lecture.audio_url || lecture.transcript_url)}>
-                          <div class="flex items-center gap-2 shrink-0">
-                            <Show when={lecture?.audio_url}>
-                              <button
-                                class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-parchment-800/40 text-mystic-300 hover:text-mystic-200 hover:border-mystic-400 hover:bg-mystic-500/10 transition-colors"
-                                aria-label={
-                                  lecture?.timeline_url
-                                    ? t().courseDetail.playAudio
-                                    : t().courseDetail.listenAudio
-                                }
-                                title={
-                                  lecture?.timeline_url
-                                    ? t().courseDetail.playAudio
-                                    : t().courseDetail.listenAudio
-                                }
-                                onClick={(event) => {
-                                  event.stopPropagation()
-                                  if (lecture?.audio_url) {
-                                    audioPlayer.playTrack({
-                                      url: lecture.audio_url,
-                                      title: lecture.title,
-                                      subtitle: `${t().courseDetail.week} ${String(topic.week)} - ${topic.title}`,
-                                      timelineUrl: lecture.timeline_url ?? undefined,
-                                      imagesTimelineUrl: lecture.images_timeline_url ?? undefined,
-                                      courseId: props.courseId,
-                                      lectureId: lecture.id,
-                                      topicId: topic.id,
-                                      courseCode: props.courseCode,
-                                      topicWeek: topic.week,
-                                      topicOrder: topic.order,
-                                    })
+                            <p class="text-parchment-100 font-serif">{topic.title}</p>
+                            <Show when={lecture}>
+                              <p class="text-parchment-400 text-sm mt-2">
+                                {t().courseDetail.lecture}
+                              </p>
+                              <p class="text-parchment-400 text-sm mt-1">{lecture?.title}</p>
+                            </Show>
+                          </a>
+                          <Show when={lecture}>
+                            <div class="flex items-center gap-2 shrink-0">
+                              <Show when={lecture}>
+                                {(lectureData) => (
+                                  <LectureListenToggle lectureId={lectureData().id} />
+                                )}
+                              </Show>
+                              <Show when={lecture?.audio_url}>
+                                <button
+                                  class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-parchment-800/40 text-mystic-300 hover:text-mystic-200 hover:border-mystic-400 hover:bg-mystic-500/10 transition-colors"
+                                  aria-label={
+                                    lecture?.timeline_url
+                                      ? t().courseDetail.playAudio
+                                      : t().courseDetail.listenAudio
                                   }
-                                }}
-                              >
-                                <Show
-                                  when={lecture?.timeline_url}
-                                  fallback={<Headphones class="h-4 w-4" />}
+                                  title={
+                                    lecture?.timeline_url
+                                      ? t().courseDetail.playAudio
+                                      : t().courseDetail.listenAudio
+                                  }
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                    if (lecture?.audio_url) {
+                                      audioPlayer.playTrack({
+                                        url: lecture.audio_url,
+                                        title: lecture.title,
+                                        subtitle: `${t().courseDetail.week} ${String(topic.week)} - ${topic.title}`,
+                                        timelineUrl: lecture.timeline_url ?? undefined,
+                                        imagesTimelineUrl: lecture.images_timeline_url ?? undefined,
+                                        courseId: props.courseId,
+                                        lectureId: lecture.id,
+                                        topicId: topic.id,
+                                        courseCode: props.courseCode,
+                                        topicWeek: topic.week,
+                                        topicOrder: topic.order,
+                                      })
+                                    }
+                                  }}
                                 >
                                   <Show
-                                    when={lecture?.images_timeline_url}
-                                    fallback={<Play class="h-4 w-4" />}
+                                    when={lecture?.timeline_url}
+                                    fallback={<Headphones class="h-4 w-4" />}
                                   >
-                                    <Film class="h-4 w-4" />
+                                    <Show
+                                      when={lecture?.images_timeline_url}
+                                      fallback={<Play class="h-4 w-4" />}
+                                    >
+                                      <Film class="h-4 w-4" />
+                                    </Show>
                                   </Show>
-                                </Show>
-                              </button>
-                              <a
-                                href={
-                                  lecture?.audio_download_url ?? lecture?.audio_url ?? undefined
-                                }
-                                download=""
-                                class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-parchment-800/40 text-mystic-300 hover:text-mystic-200 hover:border-mystic-400 hover:bg-mystic-500/10 transition-colors"
-                                aria-label={t().courseDetail.downloadAudio}
-                                title={t().courseDetail.downloadAudio}
-                                onClick={(event) => {
-                                  event.stopPropagation()
-                                }}
-                              >
-                                <Download class="h-4 w-4" />
-                              </a>
-                            </Show>
-                            <Show when={lecture}>
-                              {(lectureData) => (
+                                </button>
                                 <a
-                                  href={`/courses/${String(props.courseId)}/lectures/${String(lectureData().id)}`}
+                                  href={
+                                    lecture?.audio_download_url ?? lecture?.audio_url ?? undefined
+                                  }
+                                  download=""
                                   class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-parchment-800/40 text-mystic-300 hover:text-mystic-200 hover:border-mystic-400 hover:bg-mystic-500/10 transition-colors"
-                                  aria-label={t().courseDetail.openDetail}
-                                  title={t().courseDetail.openDetail}
+                                  aria-label={t().courseDetail.downloadAudio}
+                                  title={t().courseDetail.downloadAudio}
                                   onClick={(event) => {
                                     event.stopPropagation()
                                   }}
                                 >
-                                  <FileText class="h-4 w-4" />
+                                  <Download class="h-4 w-4" />
                                 </a>
-                              )}
-                            </Show>
-                          </div>
-                        </Show>
-                      </div>
-                    </li>
-                  )
-                }}
-              </For>
-            </ul>
+                              </Show>
+                              <Show
+                                when={
+                                  lecture && (lecture.audio_url || lecture.transcript_url)
+                                    ? lecture
+                                    : undefined
+                                }
+                              >
+                                {(lectureData) => (
+                                  <a
+                                    href={`/courses/${String(props.courseId)}/lectures/${String(lectureData().id)}`}
+                                    class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-parchment-800/40 text-mystic-300 hover:text-mystic-200 hover:border-mystic-400 hover:bg-mystic-500/10 transition-colors"
+                                    aria-label={t().courseDetail.openDetail}
+                                    title={t().courseDetail.openDetail}
+                                    onClick={(event) => {
+                                      event.stopPropagation()
+                                    }}
+                                  >
+                                    <FileText class="h-4 w-4" />
+                                  </a>
+                                )}
+                              </Show>
+                            </div>
+                          </Show>
+                        </div>
+                      </li>
+                    )
+                  }}
+                </For>
+              </ul>
+            </div>
           )
         })()}
       </Show>

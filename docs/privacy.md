@@ -1,10 +1,10 @@
 # Privacy Policy
 
-**Last Updated: March 28, 2026**
+**Last Updated: December 14, 2026**
 
 ## The Short Version
 
-We collect very little data about you. We don't sell it, we don't track you across the web, we don't show you ads. Most of this site works without an account. If you do create one, we store your email and username so you can log back in.
+We collect very little data about you. We don't sell it, we don't track you across the web, we don't show you ads. Most of this site works without an account. If you do create one, we store your email and username so you can log back in, and we store lecture listening state for that account.
 
 That's it. That's the privacy policy.
 
@@ -32,22 +32,25 @@ Plausible doesn't use cookies, doesn't track you across sites, and doesn't colle
 
 Auth0 may set cookies in your browser to keep you logged in. We don't control these cookies—they're part of Auth0's authentication system.
 
-**Profile data:** We store your email and username on our servers so you can create courses, lectures, and professors. That's all we keep.
+**Profile data:** We store your email and username on our servers so you can create courses, lectures, and professors.
+
+**Listening state:** If you are signed in, we store whether you have listened to a lecture, including whether that listening is partial or complete. This stays on your account so the lecture can show that state. Listening while signed out is not stored on our servers.
 
 **Preferences:** Some display preferences (theme choice, volume settings, etc.) may be saved in your browser's local storage. This data never leaves your device.
 
 ### What We Don't Collect
 
-- **No browsing history:** We don't track what you view, listen to, or download
+- **No browsing history:** We don't track what you view or download. Signed-in accounts store lecture listening state, as described above. Anonymous listening is not stored on our servers
 - **No behavioral tracking:** We don't build profiles of your interests or habits
 - **No third-party tracking:** No Facebook Pixel, no Google Analytics, no ad networks
 - **No precise location:** We don't collect GPS data or precise geolocation
-- **No personal data beyond email/username:** We don't ask for your real name, address, phone number, or anything else
+- **No personal data beyond the account:** We don't ask for your real name, address, phone number, or anything else. A signed-in account also keeps its lecture listening state
 
 ## How We Use Your Data
 
 - **Email:** To let you log in and (if necessary) reset your password. We won't email you marketing unless you explicitly opt in.
 - **Username:** To attribute content you create (courses, lectures, professors) to your account.
+- **Listening state:** To show whether you have listened to a lecture, and whether that listening is partial or complete.
 - **Analytics:** To understand traffic patterns and improve the site.
 
 That's the complete list.

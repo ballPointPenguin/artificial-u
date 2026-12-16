@@ -8,6 +8,7 @@ import { useAudioPlayer } from '../../utils/audio-player-context.jsx'
 import { createJobTracker, getJobMessage } from '../../utils/job-management.js'
 import { Alert, Button, ConfirmationModal, MagicButton, MetadataInfo } from '../ui'
 import EditSummaryModal from './EditSummaryModal'
+import { LectureListenToggle } from './LectureListenToggle.jsx'
 
 interface LectureSectionProps {
   lecture: () => Lecture | null | undefined
@@ -322,6 +323,7 @@ export const LectureSection: Component<LectureSectionProps> = (props) => {
             <div class="flex flex-col gap-3 sm:items-end w-full sm:w-auto">
               {/* Essential Actions Group */}
               <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end sm:items-center w-full">
+                <LectureListenToggle lectureId={lectureData().id} />
                 <Show when={lectureData().audio_url}>
                   <Button
                     variant="outline"

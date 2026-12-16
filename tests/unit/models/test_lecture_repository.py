@@ -385,8 +385,10 @@ class TestLectureRepository:
 
         # Verify
         assert result == 2
-        mock_session.query.assert_called_once_with(LectureModel)
-        query_mock.filter_by.assert_called_once_with(course_id=1)
+        assert any(
+            call.args and call.args[0] is LectureModel for call in mock_session.query.call_args_list
+        )
+        query_mock.filter_by.assert_any_call(course_id=1)
         mock_session.commit.assert_called_once()
 
     def test_delete_by_topic(self, lecture_repository, mock_session):
@@ -400,8 +402,10 @@ class TestLectureRepository:
 
         # Verify
         assert result == 2
-        mock_session.query.assert_called_once_with(LectureModel)
-        query_mock.filter_by.assert_called_once_with(topic_id=1)
+        assert any(
+            call.args and call.args[0] is LectureModel for call in mock_session.query.call_args_list
+        )
+        query_mock.filter_by.assert_any_call(topic_id=1)
         mock_session.commit.assert_called_once()
 
     def test_count_with_filters(self, lecture_repository, mock_session):

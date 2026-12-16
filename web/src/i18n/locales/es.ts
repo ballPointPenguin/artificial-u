@@ -282,6 +282,8 @@ export const es = {
     creator: 'Creador',
     audioFiles: 'Archivos de Audio',
     audioCoverage: 'Cobertura de Audio',
+    listened: 'Escuchados',
+    listenedCoverage: 'Escuchados',
     updated: 'Actualizado',
     viewCourse: 'Ver curso →',
     loading: 'Cargando cursos...',
@@ -689,6 +691,8 @@ export const es = {
     lecturesPerWeek: 'Lecciones por semana',
     totalWeeks: 'Semanas totales',
     editTopics: 'Editar Temas',
+    markAllListened: 'Marcar todas como escuchadas',
+    markAllNew: 'Marcar todas como nuevas',
     topicsForCourse: 'Temas de {code}: {title}',
     manageTopicsDescription: 'Administra los temas y la estructura del contenido de este curso.',
     topicGenerationInProgress:
@@ -779,6 +783,9 @@ export const es = {
     resumeImages: 'Reanudar generación de imágenes',
     uploadDisabledTooltip:
       'La subida está deshabilitada cuando ya existe el audio de la lección. Usa Regenerar Audio para reemplazarlo.',
+    listenStateUnheard: 'Sin escuchar. Haz clic para marcarla como escuchada.',
+    listenStatePartial: 'Escuchada en parte. Haz clic para marcarla como sin escuchar.',
+    listenStateComplete: 'Escuchada. Haz clic para marcarla como escuchada en parte.',
     confirmRegenerateAudio:
       '¿Regenerar audio? Esto reemplaza el audio de la lección y regenerará la cronología de palabras, luego volverá a mapear la cronología de imágenes existente.',
     confirmRegenerateTimeline:

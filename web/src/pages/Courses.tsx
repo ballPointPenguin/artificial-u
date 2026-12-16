@@ -26,6 +26,7 @@ type SortField =
   | 'department'
   | 'creator'
   | 'audio_count'
+  | 'listen_count'
 type SortOrder = 'asc' | 'desc'
 
 const VALID_SORT_FIELDS: readonly SortField[] = [
@@ -39,6 +40,7 @@ const VALID_SORT_FIELDS: readonly SortField[] = [
   'department',
   'creator',
   'audio_count',
+  'listen_count',
 ]
 
 const DEFAULT_SORT_FIELD: SortField = 'updated_at'
@@ -252,6 +254,7 @@ const Courses: Component = () => {
     { value: 'department', label: t().courses.department },
     { value: 'creator', label: t().courses.creator },
     { value: 'audio_count', label: t().courses.audioFiles },
+    { value: 'listen_count', label: t().courses.listened },
   ]
 
   // Handle sorting - if clicking same column, toggle order; otherwise set new
@@ -678,6 +681,9 @@ const Courses: Component = () => {
                   <SortableHeader field="creator" label={t().courses.creator} />
                   <SortableHeader field="updated_at" label={t().courses.lastUpdate} />
                   <SortableHeader field="audio_count" label={t().courses.audioFiles} />
+                  <Show when={auth.isAuthenticated()}>
+                    <SortableHeader field="listen_count" label={t().courses.listened} />
+                  </Show>
                 </tr>
               </thead>
               <tbody>
@@ -716,6 +722,11 @@ const Courses: Component = () => {
                       <td class="py-3 px-3 align-middle text-parchment-100 whitespace-nowrap tabular-nums">
                         {course.lectures_with_audio_count ?? 0} / {course.topics_count ?? 0}
                       </td>
+                      <Show when={auth.isAuthenticated()}>
+                        <td class="py-3 px-3 align-middle text-parchment-100 whitespace-nowrap tabular-nums">
+                          {course.lectures_listened_count ?? 0} / {course.topics_count ?? 0}
+                        </td>
+                      </Show>
                     </tr>
                   )}
                 </For>
@@ -779,6 +790,16 @@ const Courses: Component = () => {
                           {course.lectures_with_audio_count ?? 0} / {course.topics_count ?? 0}
                         </span>
                       </div>
+                      <Show when={auth.isAuthenticated()}>
+                        <div class="flex items-center justify-between text-parchment-100">
+                          <span class="text-xs uppercase tracking-wide text-parchment-500">
+                            {t().courses.listenedCoverage}
+                          </span>
+                          <span>
+                            {course.lectures_listened_count ?? 0} / {course.topics_count ?? 0}
+                          </span>
+                        </div>
+                      </Show>
                     </div>
                     <div class="flex justify-end">
                       <a

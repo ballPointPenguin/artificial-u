@@ -281,6 +281,8 @@ export const zh = {
     creator: '创建者',
     audioFiles: '音频文件',
     audioCoverage: '音频覆盖率',
+    listened: '已听',
+    listenedCoverage: '已听',
     updated: '已更新',
     viewCourse: '查看课程 →',
     loading: '正在加载课程...',
@@ -669,6 +671,8 @@ export const zh = {
     lecturesPerWeek: '每周讲座数',
     totalWeeks: '总周数',
     editTopics: '编辑主题',
+    markAllListened: '全部标记为已听完',
+    markAllNew: '全部标记为未听',
     topicsForCourse: '{code} 的主题：{title}',
     manageTopicsDescription: '管理本课程的主题和内容结构。',
     topicGenerationInProgress: '主题生成进行中。完成后页面将自动更新。',
@@ -755,6 +759,9 @@ export const zh = {
     generateImages: '生成讲座图片',
     resumeImages: '恢复图片生成',
     uploadDisabledTooltip: '已存在讲座音频时禁用上传。请使用“重新生成音频”进行替换。',
+    listenStateUnheard: '未听。点击标记为已听完。',
+    listenStatePartial: '部分听过。点击标记为未听。',
+    listenStateComplete: '已听完。点击标记为部分听过。',
     confirmRegenerateAudio:
       '重新生成音频吗？这将替换讲座音频，重新生成单词时间轴，并重新映射现有的讲座图片时间轴。',
     confirmRegenerateTimeline:

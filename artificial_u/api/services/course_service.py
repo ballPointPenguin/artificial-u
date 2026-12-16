@@ -198,7 +198,10 @@ class CourseApiService(BaseApiService[CoreCourse, CourseResponse, CoursesListRes
                 created_by=created_by,
                 status=status_filter,
                 include_own_hidden=show_own_hidden,
-                requesting_student_id=student_id if show_own_hidden else None,
+                # Always pass the student id when authenticated so list rows can
+                # include that student's lecture listening counts. Visibility of
+                # hidden courses still depends on include_own_hidden above.
+                requesting_student_id=student_id,
                 language=language,
                 tags=tags,
             )

@@ -73,7 +73,7 @@ async def list_courses(
         "updated_at",
         description=(
             "Field to sort by (code, title, level, status, updated_at, created_at, "
-            "professor, department, creator, audio_count, topics_count)"
+            "professor, department, creator, audio_count, topics_count, listen_count)"
         ),
     ),
     order: Optional[str] = Query(

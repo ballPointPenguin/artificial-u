@@ -282,6 +282,8 @@ export const fr = {
     creator: 'Créateur',
     audioFiles: 'Fichiers Audio',
     audioCoverage: 'Couverture Audio',
+    listened: 'Écoutés',
+    listenedCoverage: 'Écoutés',
     updated: 'Mis à jour',
     viewCourse: 'Voir le cours →',
     loading: 'Chargement des cours...',
@@ -685,6 +687,8 @@ export const fr = {
     lecturesPerWeek: 'Conférences par semaine',
     totalWeeks: 'Semaines totales',
     editTopics: 'Modifier les sujets',
+    markAllListened: 'Tout marquer comme écouté',
+    markAllNew: 'Tout marquer comme nouveau',
     topicsForCourse: 'Sujets de {code} : {title}',
     manageTopicsDescription: 'Gérer les sujets et la structure du contenu de ce cours.',
     topicGenerationInProgress:
@@ -758,6 +762,9 @@ export const fr = {
     resumeImages: "Reprendre la génération d'images",
     uploadDisabledTooltip:
       "Le téléversement est désactivé lorsque l'audio de la conférence existe déjà. Utilisez Régénérer l'Audio pour le remplacer.",
+    listenStateUnheard: 'Non écoutée. Cliquez pour la marquer comme écoutée.',
+    listenStatePartial: 'Partiellement écoutée. Cliquez pour la marquer comme non écoutée.',
+    listenStateComplete: 'Écoutée. Cliquez pour la marquer comme partiellement écoutée.',
     confirmRegenerateAudio:
       "Régénérer l'audio ? Cela remplace l'audio de la conférence et régénérera la chronologie des mots, puis remappera la chronologie des images existante.",
     confirmRegenerateTimeline:
