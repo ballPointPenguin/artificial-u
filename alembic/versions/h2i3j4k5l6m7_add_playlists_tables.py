@@ -1,7 +1,7 @@
-"""Add playlists, playlist_items, and lecture_listens tables
+"""Add playlists and playlist_items tables
 
-Revision ID: g1h2i3j4k5l6
-Revises: f0a8f96fcbcd
+Revision ID: h2i3j4k5l6m7
+Revises: de7bb5155e46
 Create Date: 2026-03-16 00:00:00.000000
 
 """
@@ -11,8 +11,8 @@ import sqlalchemy as sa
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision = "g1h2i3j4k5l6"
-down_revision = "f0a8f96fcbcd"
+revision = "h2i3j4k5l6m7"
+down_revision = "de7bb5155e46"
 branch_labels = None
 depends_on = None
 
@@ -70,34 +70,8 @@ def upgrade() -> None:
         ["playlist_id", "position"],
     )
 
-    op.create_table(
-        "lecture_listens",
-        sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True),
-        sa.Column(
-            "student_id",
-            sa.Integer(),
-            sa.ForeignKey("students.id", ondelete="CASCADE"),
-            nullable=False,
-        ),
-        sa.Column(
-            "lecture_id",
-            sa.Integer(),
-            sa.ForeignKey("lectures.id", ondelete="CASCADE"),
-            nullable=False,
-        ),
-        sa.Column("listened_at", sa.DateTime(), nullable=False, server_default=sa.func.now()),
-        sa.UniqueConstraint(
-            "student_id",
-            "lecture_id",
-            name="uq_lecture_listens_student_lecture",
-        ),
-    )
-    op.create_index("ix_lecture_listens_student", "lecture_listens", ["student_id"])
-
 
 def downgrade() -> None:
-    op.drop_index("ix_lecture_listens_student", table_name="lecture_listens")
-    op.drop_table("lecture_listens")
     op.drop_index("ix_playlist_items_playlist_position", table_name="playlist_items")
     op.drop_index("ix_playlist_items_playlist_id", table_name="playlist_items")
     op.drop_table("playlist_items")

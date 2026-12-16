@@ -207,10 +207,7 @@ export const AudioPlayerProvider: ParentComponent = (props) => {
     const playable = tracks.filter((track) => Boolean(track.url))
     if (playable.length === 0) return
 
-    const startIndex = Math.min(
-      Math.max(options.startIndex ?? 0, 0),
-      playable.length - 1
-    )
+    const startIndex = Math.min(Math.max(options.startIndex ?? 0, 0), playable.length - 1)
     setQueue(playable)
     setQueueIndex(startIndex)
     setPlaylistPublicId(options.playlistPublicId ?? null)

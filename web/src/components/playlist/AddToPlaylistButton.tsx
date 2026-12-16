@@ -1,13 +1,11 @@
-import { ListPlus, ListChecks } from 'lucide-solid'
+import { ListChecks, ListPlus } from 'lucide-solid'
 import { type Component, createSignal, Show } from 'solid-js'
 import { playlistService } from '../../api/services/playlist-service.js'
 import { useAuth } from '../../auth/AuthProvider'
 import { useTranslations } from '../../i18n/index.js'
 import { Button } from '../ui'
 
-type AddTarget =
-  | { kind: 'lecture'; lectureId: number }
-  | { kind: 'course'; courseId: number }
+type AddTarget = { kind: 'lecture'; lectureId: number } | { kind: 'course'; courseId: number }
 
 interface AddToPlaylistButtonProps {
   target: AddTarget
@@ -54,9 +52,7 @@ export const AddToPlaylistButton: Component<AddToPlaylistButtonProps> = (props) 
   const label = () => {
     if (busy()) return t().playlist.adding
     if (added()) return t().playlist.added
-    return props.target.kind === 'course'
-      ? t().playlist.addCourse
-      : t().playlist.addLecture
+    return props.target.kind === 'course' ? t().playlist.addCourse : t().playlist.addLecture
   }
 
   return (

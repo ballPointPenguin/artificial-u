@@ -75,12 +75,6 @@ class PlaylistReorderRequest(BaseModel):
     ordered_item_ids: List[int] = Field(..., description="Playlist item ids in the desired order")
 
 
-class LectureListenResponse(BaseModel):
-    lecture_id: int
-    newly_listened: bool
-    removed_from_playlist: int
-
-
 # --- Helpers --- #
 
 
@@ -150,35 +144,6 @@ async def get_my_playlist(
     return _playlist_response(playlist, items)
 
 
-@router.post(
-    "/lectures/{lecture_id}/listened",
-    response_model=LectureListenResponse,
-    summary="Mark a lecture as listened (completed)",
-    description=(
-        "Records listen completion for the current student. On the first transition "
-        "to listened, removes the lecture from the student's playlist unless it was "
-        "added after already being listened."
-    ),
-)
-async def mark_lecture_listened(
-    lecture_id: int = Path(..., ge=1),
-    student: Student = Depends(ensure_student),
-    repository_factory: RepositoryFactory = Depends(get_repository_factory),
-):
-    lecture = repository_factory.lecture.get(lecture_id)
-    if not lecture:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Lecture {lecture_id} not found",
-        )
-    newly_listened, removed = repository_factory.playlist.mark_listened(student.id, lecture_id)
-    return LectureListenResponse(
-        lecture_id=lecture_id,
-        newly_listened=newly_listened,
-        removed_from_playlist=removed,
-    )
-
-
 @router.get(
     "/{public_id}",
     response_model=PlaylistResponse,
@@ -221,7 +186,7 @@ async def add_playlist_items(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Lecture has no audio and cannot be added to a playlist",
             )
-        keep = repository_factory.playlist.has_listened(student.id, data.lecture_id)
+        keep = repository_factory.playlist.is_listen_complete(student.id, data.lecture_id)
         repository_factory.playlist.add_lecture(
             playlist.id, data.lecture_id, keep_after_listen=keep
         )
@@ -240,9 +205,11 @@ async def add_playlist_items(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Course has no lectures with audio",
             )
-        listened = repository_factory.playlist.list_listened_lecture_ids(student.id, lecture_ids)
+        complete_ids = repository_factory.playlist.list_complete_lecture_ids(
+            student.id, lecture_ids
+        )
         repository_factory.playlist.add_lectures(
-            playlist.id, lecture_ids, listened_lecture_ids=listened
+            playlist.id, lecture_ids, listened_lecture_ids=complete_ids
         )
 
     items = repository_factory.playlist.list_items(playlist.id)

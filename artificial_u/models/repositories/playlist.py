@@ -1,5 +1,5 @@
 """
-Repository for Playlist and lecture-listen operations.
+Repository for Playlist operations.
 """
 
 from __future__ import annotations
@@ -11,17 +11,25 @@ from typing import List, Optional, Sequence
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
-from artificial_u.models.core import LectureListen, Playlist, PlaylistItem
+from artificial_u.models.core import Playlist, PlaylistItem
 from artificial_u.models.database import (
     CourseModel,
-    LectureListenModel,
     LectureModel,
     PlaylistItemModel,
     PlaylistModel,
+    StudentContentAttributeModel,
     TopicModel,
 )
 from artificial_u.models.repositories.base import BaseRepository
 from artificial_u.models.repositories.lecture import LectureRepository
+from artificial_u.models.repositories.student_content_attribute import (
+    ATTRIBUTE_LISTEN,
+    TARGET_LECTURE,
+)
+
+# Keep in sync with artificial_u.services.lecture_listen.LISTEN_COMPLETE
+# (avoid importing services here — that creates a circular import via factory).
+_LISTEN_COMPLETE = "complete"
 
 
 def generate_playlist_public_id() -> str:
@@ -30,7 +38,7 @@ def generate_playlist_public_id() -> str:
 
 
 class PlaylistRepository(BaseRepository):
-    """Repository for playlists, items, and listen completion."""
+    """Repository for playlists and items; listen completion lives elsewhere."""
 
     @staticmethod
     def _playlist_to_model(row: PlaylistModel) -> Playlist:
@@ -75,15 +83,6 @@ class PlaylistRepository(BaseRepository):
             topic_title=topic.title if topic is not None else None,
             topic_week=topic.week if topic is not None else None,
             topic_order=topic.order if topic is not None else None,
-        )
-
-    @staticmethod
-    def _listen_to_model(row: LectureListenModel) -> LectureListen:
-        return LectureListen(
-            id=row.id,
-            student_id=row.student_id,
-            lecture_id=row.lecture_id,
-            listened_at=row.listened_at,
         )
 
     def get_by_public_id(self, public_id: str) -> Optional[Playlist]:
@@ -134,17 +133,20 @@ class PlaylistRepository(BaseRepository):
             )
             return [self._item_to_model(row) for row in rows]
 
-    def has_listened(self, student_id: int, lecture_id: int) -> bool:
+    def is_listen_complete(self, student_id: int, lecture_id: int) -> bool:
+        """True when the student's listen attribute for the lecture is complete."""
         with self.get_session() as session:
-            return (
-                session.query(LectureListenModel.id)
-                .filter(
-                    LectureListenModel.student_id == student_id,
-                    LectureListenModel.lecture_id == lecture_id,
+            row = (
+                session.query(StudentContentAttributeModel)
+                .filter_by(
+                    student_id=student_id,
+                    target_type=TARGET_LECTURE,
+                    target_id=lecture_id,
+                    attribute=ATTRIBUTE_LISTEN,
                 )
                 .first()
-                is not None
             )
+            return row is not None and row.value == _LISTEN_COMPLETE
 
     def _next_position(self, session, playlist_id: int) -> int:
         max_pos = (
@@ -281,34 +283,13 @@ class PlaylistRepository(BaseRepository):
 
         return self.list_items(playlist_id)
 
-    def mark_listened(self, student_id: int, lecture_id: int) -> tuple[bool, int]:
+    def remove_on_listen_complete(self, student_id: int, lecture_id: int) -> int:
         """
-        Record a completed listen. On first transition to listened, remove matching
-        playlist items that are not keep_after_listen.
+        Remove the lecture from the student's playlists when listen becomes complete.
 
-        Returns:
-            (newly_listened, removed_item_count)
+        Items with keep_after_listen=True (re-added after already complete) stay.
         """
         with self.get_session() as session:
-            existing = (
-                session.query(LectureListenModel)
-                .filter(
-                    LectureListenModel.student_id == student_id,
-                    LectureListenModel.lecture_id == lecture_id,
-                )
-                .first()
-            )
-            if existing:
-                return False, 0
-
-            session.add(
-                LectureListenModel(
-                    student_id=student_id,
-                    lecture_id=lecture_id,
-                    listened_at=datetime.now(),
-                )
-            )
-
             playlists = (
                 session.query(PlaylistModel).filter(PlaylistModel.student_id == student_id).all()
             )
@@ -328,19 +309,22 @@ class PlaylistRepository(BaseRepository):
                     removed += 1
                 if items:
                     playlist.updated_at = datetime.now()
-
             session.commit()
-            return True, removed
+            return removed
 
-    def list_listened_lecture_ids(self, student_id: int, lecture_ids: Sequence[int]) -> set[int]:
+    def list_complete_lecture_ids(self, student_id: int, lecture_ids: Sequence[int]) -> set[int]:
+        """Return which of the given lecture ids are listen-complete for the student."""
         if not lecture_ids:
             return set()
         with self.get_session() as session:
             rows = (
-                session.query(LectureListenModel.lecture_id)
+                session.query(StudentContentAttributeModel.target_id)
                 .filter(
-                    LectureListenModel.student_id == student_id,
-                    LectureListenModel.lecture_id.in_(list(lecture_ids)),
+                    StudentContentAttributeModel.student_id == student_id,
+                    StudentContentAttributeModel.target_type == TARGET_LECTURE,
+                    StudentContentAttributeModel.attribute == ATTRIBUTE_LISTEN,
+                    StudentContentAttributeModel.value == _LISTEN_COMPLETE,
+                    StudentContentAttributeModel.target_id.in_(list(lecture_ids)),
                 )
                 .all()
             )

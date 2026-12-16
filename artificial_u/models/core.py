@@ -454,12 +454,3 @@ class PlaylistItem(BaseModel):
     topic_title: Optional[str] = None
     topic_week: Optional[int] = None
     topic_order: Optional[int] = None
-
-
-class LectureListen(BaseModel):
-    """A student's completed listen of a lecture."""
-
-    id: Optional[int] = None
-    student_id: int
-    lecture_id: int
-    listened_at: Optional[datetime] = None

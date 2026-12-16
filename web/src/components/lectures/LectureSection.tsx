@@ -375,9 +375,7 @@ export const LectureSection: Component<LectureSectionProps> = (props) => {
                       {t().lectureDetail.download}
                     </Button>
                   </a>
-                  <AddToPlaylistButton
-                    target={{ kind: 'lecture', lectureId: lectureData().id }}
-                  />
+                  <AddToPlaylistButton target={{ kind: 'lecture', lectureId: lectureData().id }} />
                 </Show>
                 <a
                   href={`/courses/${String(props.courseId)}/lectures/${String(lectureData().id)}`}

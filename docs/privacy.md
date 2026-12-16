@@ -55,6 +55,7 @@ If you use playlists, we store which lectures you added. When a lecture's listen
 - **Email:** To let you log in and (if necessary) reset your password. We won't email you marketing unless you explicitly opt in.
 - **Username:** To attribute content you create (courses, lectures, professors) to your account.
 - **Listening state:** To show whether you have listened to a lecture, and whether that listening is partial or complete.
+- **Playlists:** To keep your queued lectures and remove them when listening becomes complete.
 - **Analytics:** To understand traffic patterns and improve the site.
 
 That's the complete list.

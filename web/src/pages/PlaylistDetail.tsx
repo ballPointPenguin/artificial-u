@@ -1,11 +1,5 @@
 import { useNavigate, useParams } from '@solidjs/router'
-import {
-  ArrowDown,
-  ArrowUp,
-  ListMusic,
-  Play,
-  Trash2,
-} from 'lucide-solid'
+import { ArrowDown, ArrowUp, ListMusic, Play, Trash2 } from 'lucide-solid'
 import { type Component, createEffect, createMemo, createSignal, For, Show } from 'solid-js'
 import { playlistService } from '../api/services/playlist-service.js'
 import type { Playlist, PlaylistItem } from '../api/types.js'
@@ -76,9 +70,7 @@ const PlaylistDetail: Component = () => {
     () => playlistResource.error,
     (resourceError) => {
       if (!resourceError) return
-      setError(
-        resourceError instanceof Error ? resourceError.message : t().playlist.loadFailed
-      )
+      setError(resourceError instanceof Error ? resourceError.message : t().playlist.loadFailed)
     }
   )
 
@@ -102,7 +94,7 @@ const PlaylistDetail: Component = () => {
     if (!current || tracks.length === 0) return
     // Map playlist item index to playable track index (skip items without audio).
     const item = items()[index]
-    if (!item?.lecture_audio_url) return
+    if (!item.lecture_audio_url) return
     const trackIndex = tracks.findIndex((track) => track.lectureId === item.lecture_id)
     if (trackIndex < 0) return
     audioPlayer.playQueue(tracks, {
@@ -224,7 +216,9 @@ const PlaylistDetail: Component = () => {
                 type="button"
                 class="flex-1 min-w-0 text-left hover:opacity-90 transition-opacity disabled:opacity-40"
                 disabled={!item.lecture_audio_url}
-                onClick={() => playFromIndex(index())}
+                onClick={() => {
+                  playFromIndex(index())
+                }}
               >
                 <div class="flex items-baseline gap-3">
                   <span class="text-parchment-500 text-sm tabular-nums w-6 shrink-0">

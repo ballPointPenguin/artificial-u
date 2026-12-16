@@ -3,7 +3,7 @@
  */
 import { httpClient } from '../client.js'
 import { ENDPOINTS } from '../config.js'
-import type { LectureListenResult, Playlist, PlaylistItemCreate } from '../types.js'
+import type { Playlist, PlaylistItemCreate } from '../types.js'
 
 let cachedMyPlaylist: Playlist | null = null
 
@@ -57,9 +57,5 @@ export const playlistService = {
     })
     cachedMyPlaylist = playlist
     return playlist
-  },
-
-  markListened: (lectureId: number): Promise<LectureListenResult> => {
-    return httpClient.post<LectureListenResult>(ENDPOINTS.playlists.markListened(lectureId), {})
   },
 }

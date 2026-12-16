@@ -817,12 +817,6 @@ export interface PlaylistItemCreate {
   course_id?: number
 }
 
-export interface LectureListenResult {
-  lecture_id: number
-  newly_listened: boolean
-  removed_from_playlist: number
-}
-
 // Stats
 export interface PlatformStats {
   course_count: number

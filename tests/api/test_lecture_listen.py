@@ -56,10 +56,20 @@ class FakeAttributeRepo:
         return self.rows.pop((student_id, target_type, target_id, attribute), None) is not None
 
 
+class FakePlaylistRepo:
+    def __init__(self):
+        self.removed: List[tuple[int, int]] = []
+
+    def remove_on_listen_complete(self, student_id: int, lecture_id: int) -> int:
+        self.removed.append((student_id, lecture_id))
+        return 1
+
+
 def _service(lecture_ids: Optional[List[int]] = None) -> LectureListenService:
     factory = SimpleNamespace(
         lecture=FakeLectureRepo(lecture_ids if lecture_ids is not None else [1, 2]),
         student_content_attribute=FakeAttributeRepo(),
+        playlist=FakePlaylistRepo(),
     )
     return LectureListenService(factory)  # type: ignore[arg-type]
 
@@ -73,6 +83,24 @@ def test_manual_set_and_reset():
     assert [(item.lecture_id, item.state) for item in listed.items] == [(1, "complete")]
     assert service.set_state(1, 1, "unheard").state == "unheard"
     assert service.list_states(1, [1]).items == []
+
+
+@pytest.mark.unit
+def test_complete_transition_removes_from_playlist():
+    service = _service()
+    playlist = service.repository_factory.playlist
+    assert service.set_state(1, 1, "complete").state == "complete"
+    assert playlist.removed == [(1, 1)]
+    # Already complete: no second removal
+    assert service.set_state(1, 1, "complete").state == "complete"
+    assert playlist.removed == [(1, 1)]
+    # Playback-driven transition also removes
+    service2 = _service()
+    assert (
+        service2.record_progress(1, 2, furthest_seconds=55, duration_seconds=60, ended=True).state
+        == "complete"
+    )
+    assert service2.repository_factory.playlist.removed == [(1, 2)]
 
 
 @pytest.mark.unit

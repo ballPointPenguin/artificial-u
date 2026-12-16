@@ -167,9 +167,7 @@ export const ENDPOINTS = {
     items: (publicId: string) => `/v1/playlists/${encodeURIComponent(publicId)}/items`,
     item: (publicId: string, itemId: number) =>
       `/v1/playlists/${encodeURIComponent(publicId)}/items/${String(itemId)}`,
-    reorder: (publicId: string) =>
-      `/v1/playlists/${encodeURIComponent(publicId)}/items/reorder`,
-    markListened: (lectureId: number) => `/v1/playlists/lectures/${String(lectureId)}/listened`,
+    reorder: (publicId: string) => `/v1/playlists/${encodeURIComponent(publicId)}/items/reorder`,
   },
   search: '/v1/search',
   stats: '/v1/stats',

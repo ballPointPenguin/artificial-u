@@ -476,19 +476,3 @@ class PlaylistItemModel(Base):
         UniqueConstraint("playlist_id", "lecture_id", name="uq_playlist_items_playlist_lecture"),
         Index("ix_playlist_items_playlist_position", "playlist_id", "position"),
     )
-
-
-class LectureListenModel(Base):
-    """Records that a student has finished listening to a lecture (completion only)."""
-
-    __tablename__ = "lecture_listens"
-
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    student_id = Column(Integer, ForeignKey("students.id", ondelete="CASCADE"), nullable=False)
-    lecture_id = Column(Integer, ForeignKey("lectures.id", ondelete="CASCADE"), nullable=False)
-    listened_at = Column(DateTime, nullable=False, default=datetime.now)
-
-    __table_args__ = (
-        UniqueConstraint("student_id", "lecture_id", name="uq_lecture_listens_student_lecture"),
-        Index("ix_lecture_listens_student", "student_id"),
-    )

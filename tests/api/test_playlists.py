@@ -108,13 +108,12 @@ def mock_factory():
     factory.playlist.get_or_create_for_student.return_value = playlist
     factory.playlist.get_by_public_id.return_value = playlist
     factory.playlist.list_items.return_value = [_item()]
-    factory.playlist.has_listened.return_value = False
+    factory.playlist.is_listen_complete.return_value = False
     factory.playlist.add_lecture.return_value = _item()
     factory.playlist.remove_item.return_value = True
     factory.playlist.reorder_items.return_value = [_item()]
-    factory.playlist.mark_listened.return_value = (True, 1)
     factory.playlist.list_course_lectures_with_audio_ordered.return_value = [5, 6]
-    factory.playlist.list_listened_lecture_ids.return_value = set()
+    factory.playlist.list_complete_lecture_ids.return_value = set()
     factory.playlist.add_lectures.return_value = [_item(), _item(id=101, lecture_id=6, position=1)]
     factory.lecture.get.return_value = _lecture()
     factory.course.get.return_value = MagicMock(id=2, title="Intro CS")
@@ -154,8 +153,8 @@ def test_add_lecture_to_playlist(playlist_client, mock_factory):
     mock_factory.playlist.add_lecture.assert_called_once_with(10, 5, keep_after_listen=False)
 
 
-def test_add_already_listened_lecture_keeps_after_listen(playlist_client, mock_factory):
-    mock_factory.playlist.has_listened.return_value = True
+def test_add_already_complete_lecture_keeps_after_listen(playlist_client, mock_factory):
+    mock_factory.playlist.is_listen_complete.return_value = True
     response = playlist_client.post(
         "/api/v1/playlists/abc123XYZ_01/items",
         json={"lecture_id": 5},
@@ -198,15 +197,6 @@ def test_reorder_items(playlist_client, mock_factory):
     )
     assert response.status_code == 200
     mock_factory.playlist.reorder_items.assert_called_once_with(10, [100])
-
-
-def test_mark_listened(playlist_client, mock_factory):
-    response = playlist_client.post("/api/v1/playlists/lectures/5/listened")
-    assert response.status_code == 200
-    body = response.json()
-    assert body["newly_listened"] is True
-    assert body["removed_from_playlist"] == 1
-    mock_factory.playlist.mark_listened.assert_called_once_with(1, 5)
 
 
 def test_add_requires_exactly_one_source(playlist_client, mock_factory):

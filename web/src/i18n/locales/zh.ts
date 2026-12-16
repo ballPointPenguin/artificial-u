@@ -956,8 +956,7 @@ export const zh = {
   playlist: {
     badge: '播放列表',
     title: '我的播放列表',
-    subtitle:
-      '将讲座加入队列按顺序播放。听完后会自动从列表移除，除非你在听完后再次添加。',
+    subtitle: '将讲座加入队列按顺序播放。听完后会自动从列表移除，除非你在听完后再次添加。',
     playAll: '全部播放',
     loading: '正在加载播放列表...',
     emptyTitle: '播放列表为空',
