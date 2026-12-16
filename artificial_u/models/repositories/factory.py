@@ -16,6 +16,7 @@ from artificial_u.models.repositories.faculty import FacultyRepository
 from artificial_u.models.repositories.featured import FeaturedItemRepository
 from artificial_u.models.repositories.job import JobRepository
 from artificial_u.models.repositories.lecture import LectureRepository
+from artificial_u.models.repositories.playlist import PlaylistRepository
 from artificial_u.models.repositories.preference import PreferenceRepository
 from artificial_u.models.repositories.professor import ProfessorRepository
 from artificial_u.models.repositories.student import StudentRepository
@@ -153,6 +154,11 @@ class RepositoryFactory:
     def featured(self) -> FeaturedItemRepository:
         """Get the featured item repository."""
         return self.get_repository(FeaturedItemRepository)
+
+    @property
+    def playlist(self) -> PlaylistRepository:
+        """Get the playlist repository."""
+        return self.get_repository(PlaylistRepository)
 
     @property
     def tag(self) -> TagRepository:

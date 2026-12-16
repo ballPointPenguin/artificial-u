@@ -6,6 +6,7 @@ import { RequireRole } from '../../auth/RequireRole'
 import { useTranslations } from '../../i18n'
 import { useAudioPlayer } from '../../utils/audio-player-context.jsx'
 import { createJobTracker, getJobMessage } from '../../utils/job-management.js'
+import { AddToPlaylistButton } from '../playlist/AddToPlaylistButton.jsx'
 import { Alert, Button, ConfirmationModal, MagicButton, MetadataInfo } from '../ui'
 import EditSummaryModal from './EditSummaryModal'
 import { LectureListenToggle } from './LectureListenToggle.jsx'
@@ -374,6 +375,7 @@ export const LectureSection: Component<LectureSectionProps> = (props) => {
                       {t().lectureDetail.download}
                     </Button>
                   </a>
+                  <AddToPlaylistButton target={{ kind: 'lecture', lectureId: lectureData().id }} />
                 </Show>
                 <a
                   href={`/courses/${String(props.courseId)}/lectures/${String(lectureData().id)}`}

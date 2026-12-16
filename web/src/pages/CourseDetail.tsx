@@ -19,6 +19,7 @@ import TagChip from '../components/courses/TagChip.jsx'
 import TagEditModal from '../components/courses/TagEditModal.jsx'
 import type { CourseFormData } from '../components/courses/types.jsx'
 import { LectureListenToggle } from '../components/lectures/LectureListenToggle.jsx'
+import { AddToPlaylistButton } from '../components/playlist/AddToPlaylistButton.jsx'
 import { Alert, Button, MagicButton, MetadataInfo, ShareButton } from '../components/ui'
 import { useTranslations } from '../i18n'
 import { useAudioPlayer } from '../utils/audio-player-context.jsx'
@@ -357,6 +358,14 @@ const TopicsList: Component<{
                                 >
                                   <Download class="h-4 w-4" />
                                 </a>
+                                <Show when={lecture}>
+                                  {(lectureData) => (
+                                    <AddToPlaylistButton
+                                      variant="icon"
+                                      target={{ kind: 'lecture', lectureId: lectureData().id }}
+                                    />
+                                  )}
+                                </Show>
                               </Show>
                               <Show
                                 when={
@@ -658,6 +667,10 @@ const CourseDetail: Component = () => {
                     <div class="flex flex-wrap items-center gap-2 sm:justify-end">
                       <ShareButton
                         url={`${window.location.origin}/share/courses/${String(courseId)}`}
+                      />
+                      <AddToPlaylistButton
+                        target={{ kind: 'course', courseId }}
+                        class="w-full sm:w-auto"
                       />
                       <Show
                         when={auth.canModify(course().created_by) && course().status === 'hidden'}

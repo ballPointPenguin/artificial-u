@@ -29,7 +29,7 @@
 - [ ] Invite codes / Promo codes -> Coins
 - [ ] Lecture Configuration Options
 - [ ] Normalize user input
-- [ ] Playlists support
+- [x] Playlists support (MVP: single per-user playlist, autoplay, listen completion)
 - [ ] Quiz and Exam generation
 - [ ] Rating & Feedback system
 - [ ] responsive+mobile audit and improvements

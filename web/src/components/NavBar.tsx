@@ -58,6 +58,9 @@ export function NavBar() {
               {t().nav.departments}
             </a>
             <Show when={auth.isAuthenticated()}>
+              <a href="/playlists" class={linkClass}>
+                {t().nav.playlist}
+              </a>
               <a href="/profile" class={linkClass}>
                 {t().nav.profile}
               </a>
@@ -151,6 +154,9 @@ export function NavBar() {
               {t().nav.departments}
             </a>
             <Show when={auth.isAuthenticated()}>
+              <a href="/playlists" class={mobileLinkClass} onClick={toggleMobileMenu}>
+                {t().nav.playlist}
+              </a>
               <a href="/profile" class={mobileLinkClass} onClick={toggleMobileMenu}>
                 {t().nav.profile}
               </a>

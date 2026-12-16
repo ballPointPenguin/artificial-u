@@ -38,6 +38,10 @@ Auth0 may set cookies in your browser to keep you logged in. We don't control th
 
 **Preferences:** Some display preferences (theme choice, volume settings, etc.) may be saved in your browser's local storage. This data never leaves your device.
 
+### Playlists (signed-in only)
+
+If you use playlists, we store which lectures you added. When a lecture's listening state becomes complete, it is removed from your playlist automatically unless you re-added it after it was already complete (re-adding does not change listening state).
+
 ### What We Don't Collect
 
 - **No browsing history:** We don't track what you view or download. Signed-in accounts store lecture listening state, as described above. Anonymous listening is not stored on our servers
@@ -51,6 +55,7 @@ Auth0 may set cookies in your browser to keep you logged in. We don't control th
 - **Email:** To let you log in and (if necessary) reset your password. We won't email you marketing unless you explicitly opt in.
 - **Username:** To attribute content you create (courses, lectures, professors) to your account.
 - **Listening state:** To show whether you have listened to a lecture, and whether that listening is partial or complete.
+- **Playlists:** To keep your queued lectures and remove them when listening becomes complete.
 - **Analytics:** To understand traffic patterns and improve the site.
 
 That's the complete list.

@@ -35,6 +35,13 @@ export interface SeekRequest {
   token: number
 }
 
+export interface PlayQueueOptions {
+  startIndex?: number
+  /** Opaque playlist public id when playing from a playlist (enables autoplay). */
+  playlistPublicId?: string | null
+  autoExpand?: boolean
+}
+
 interface AudioPlayerContextValue {
   // State accessors
   currentTrack: Accessor<AudioTrack | null>
@@ -45,9 +52,18 @@ interface AudioPlayerContextValue {
   isExpanded: Accessor<boolean>
   /** Last seek request. Subscribe to this (not `currentTime`) to perform seeks. */
   seekRequest: Accessor<SeekRequest | null>
+  queue: Accessor<AudioTrack[]>
+  queueIndex: Accessor<number>
+  playlistPublicId: Accessor<string | null>
+  hasNext: Accessor<boolean>
+  hasPrevious: Accessor<boolean>
 
   // Actions
   playTrack: (track: AudioTrack, options?: { autoExpand?: boolean }) => void
+  playQueue: (tracks: AudioTrack[], options?: PlayQueueOptions) => void
+  playNext: () => boolean
+  playPrevious: () => boolean
+  clearQueue: () => void
   clearTrack: () => void
   pause: () => void
   resume: () => void
@@ -62,6 +78,11 @@ interface AudioPlayerContextValue {
   expand: () => void
   collapse: () => void
   toggleExpanded: () => void
+  /**
+   * Called when the current track finishes. Advances the queue when playing
+   * from a playlist. Returns the finished track so callers can mark listened.
+   */
+  handleTrackEnded: () => AudioTrack | null
 }
 
 const AudioPlayerContext = createContext<AudioPlayerContextValue>()
@@ -105,7 +126,18 @@ export const AudioPlayerProvider: ParentComponent = (props) => {
   // Seek requests are a separate signal so the player's seek effect isn't
   // triggered by (or racing with) `timeupdate`-driven `currentTime` changes.
   const [seekRequest, setSeekRequest] = createSignal<SeekRequest | null>(null)
+  const [queue, setQueue] = createSignal<AudioTrack[]>([])
+  const [queueIndex, setQueueIndex] = createSignal(-1)
+  const [playlistPublicId, setPlaylistPublicId] = createSignal<string | null>(null)
   let seekToken = 0
+
+  const hasNext = () => {
+    const tracks = queue()
+    const index = queueIndex()
+    return index >= 0 && index < tracks.length - 1
+  }
+
+  const hasPrevious = () => queueIndex() > 0
 
   // Persist track, duration, and volume changes to localStorage (infrequent updates)
   createEffect(
@@ -152,18 +184,68 @@ export const AudioPlayerProvider: ParentComponent = (props) => {
     }
   )
 
-  const playTrack = (track: AudioTrack, options: { autoExpand?: boolean } = {}) => {
+  const startTrack = (track: AudioTrack, options: { autoExpand?: boolean } = {}) => {
     setCurrentTrack(track)
     setIsPlaying(true)
     setCurrentTime(0)
-    // Clicking "Listen" should *always* start from the beginning, even if the
-    // same underlying URL is reused or the same track is already loaded.
     seekToken += 1
     setSeekRequest({ time: 0, token: seekToken })
-    // Default behavior: auto-open the Now Playing sheet on play
     if (options.autoExpand ?? true) {
       setIsExpanded(true)
     }
+  }
+
+  const playTrack = (track: AudioTrack, options: { autoExpand?: boolean } = {}) => {
+    // Single-track play clears any playlist queue (playing ≠ add to playlist).
+    setQueue([])
+    setQueueIndex(-1)
+    setPlaylistPublicId(null)
+    startTrack(track, options)
+  }
+
+  const playQueue = (tracks: AudioTrack[], options: PlayQueueOptions = {}) => {
+    const playable = tracks.filter((track) => Boolean(track.url))
+    if (playable.length === 0) return
+
+    const startIndex = Math.min(Math.max(options.startIndex ?? 0, 0), playable.length - 1)
+    setQueue(playable)
+    setQueueIndex(startIndex)
+    setPlaylistPublicId(options.playlistPublicId ?? null)
+    startTrack(playable[startIndex], { autoExpand: options.autoExpand })
+  }
+
+  const playNext = () => {
+    const tracks = queue()
+    const nextIndex = queueIndex() + 1
+    if (nextIndex < 0 || nextIndex >= tracks.length) return false
+    setQueueIndex(nextIndex)
+    startTrack(tracks[nextIndex], { autoExpand: false })
+    return true
+  }
+
+  const playPrevious = () => {
+    const tracks = queue()
+    const prevIndex = queueIndex() - 1
+    if (prevIndex < 0 || prevIndex >= tracks.length) return false
+    setQueueIndex(prevIndex)
+    startTrack(tracks[prevIndex], { autoExpand: false })
+    return true
+  }
+
+  const clearQueue = () => {
+    setQueue([])
+    setQueueIndex(-1)
+    setPlaylistPublicId(null)
+  }
+
+  const handleTrackEnded = () => {
+    const finished = currentTrack()
+    if (playlistPublicId() && hasNext()) {
+      playNext()
+    } else {
+      setIsPlaying(false)
+    }
+    return finished
   }
 
   const clearTrack = () => {
@@ -172,6 +254,7 @@ export const AudioPlayerProvider: ParentComponent = (props) => {
     setCurrentTime(0)
     setDuration(0)
     setIsExpanded(false)
+    clearQueue()
   }
 
   const pause = () => {
@@ -223,7 +306,16 @@ export const AudioPlayerProvider: ParentComponent = (props) => {
     volume,
     isExpanded,
     seekRequest,
+    queue,
+    queueIndex,
+    playlistPublicId,
+    hasNext,
+    hasPrevious,
     playTrack,
+    playQueue,
+    playNext,
+    playPrevious,
+    clearQueue,
     clearTrack,
     pause,
     resume,
@@ -238,6 +330,7 @@ export const AudioPlayerProvider: ParentComponent = (props) => {
     expand,
     collapse,
     toggleExpanded,
+    handleTrackEnded,
   }
 
   return <AudioPlayerContext value={value}>{props.children}</AudioPlayerContext>
