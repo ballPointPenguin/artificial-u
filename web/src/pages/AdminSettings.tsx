@@ -12,11 +12,7 @@ import { SUGGESTED_MODELS } from '../utils/models'
 const SUGGESTED_IMAGE_MODELS = [
   'gemini-nano-banana-3',
   'gemini-nano-banana-2.1',
-  'gemini-3.1-flash-image',
-  'gemini-3.1-flash-lite-image',
-  'gemini-3-pro-image',
   'gpt-image-2.5-flare',
-  'gpt-image-2',
 ]
 
 /** One admin-wide model preference: shows the current model, quick picks, save and reset. */

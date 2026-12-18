@@ -144,7 +144,7 @@ PROFESSOR_GENERATION_MODEL=gpt-6-luna
 # Topics generation model
 TOPICS_GENERATION_MODEL=gemini-4-hydrogen
 
-# Image generation model (Gemini image models, gpt-image-2, or gpt-image-2.5-flare)
+# Image generation model (Gemini image models or gpt-image-2.5-flare)
 IMAGE_GENERATION_MODEL=gemini-nano-banana-2.1
 
 # Text-to-speech voice model (ElevenLabs)
@@ -174,12 +174,11 @@ models for content generation (`LECTURE_GENERATION_MODEL`, `COURSE_GENERATION_MO
 (temperature, top-p, and top-k) from requests.
 
 For image generation, `gemini-nano-banana-2.1` is the default, and `gemini-nano-banana-3`
-is also supported as an optional Gemini image model (both fall back to
-`gemini-3.1-flash-lite-image` if they fail; `gemini-nano-banana-3` supports `1K`, `2K`,
+is also supported as an optional Gemini image model (each falls back to
+the other if it fails; `gemini-nano-banana-3` supports `1K`, `2K`,
 `4K`, and `8K` output sizes). The
-supported OpenAI alternatives are `gpt-image-2` and `gpt-image-2.5-flare`, the
-fast GPT Image 2.5 model. Both use OpenAI's Image API and return base64 image
-data. `imagen-*` and GPT Image 1.x model identifiers are no longer supported.
+supported OpenAI alternative is `gpt-image-2.5-flare`, the fast GPT Image 2.5
+model, which uses OpenAI's Image API and returns base64 image data. `imagen-*` and GPT Image 1.x model identifiers are no longer supported.
 
 Admins can override the image model without a redeploy from the admin Settings page
 (global `IMAGE_GENERATION_MODEL` preference); it takes precedence over the environment
@@ -360,7 +359,7 @@ TESTING=true
 | `LECTURE_SUMMARY_MODEL` | Model for lecture summary generation | `gpt-6-luna` | No |
 | `TOPICS_GENERATION_MODEL` | Model for topics generation | `gemini-4-hydrogen` | No |
 | `PROFESSOR_GENERATION_MODEL` | Model for professor generation | `gpt-6-luna` | No |
-| `IMAGE_GENERATION_MODEL` | Model for image generation (`gemini-nano-banana-3`, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-3.1-flash-image`, `gemini-3-pro-image`, `gpt-image-2.5-flare`, `gpt-image-2`) | `gemini-nano-banana-2.1` | No |
+| `IMAGE_GENERATION_MODEL` | Model for image generation (`gemini-nano-banana-3`, `gemini-nano-banana-2.1`, `gpt-image-2.5-flare`) | `gemini-nano-banana-2.1` | No |
 | `TTS_VOICE_MODEL` | Model for text-to-speech voice | `eleven_v4` | No |
 | `XAI_TTS_BASE_URL` | Base URL for the xAI TTS API | `https://api.x.ai/v1` | No |
 | `XAI_TTS_LANGUAGE` | xAI output language: BCP-47 code or `auto` (detect from text) | `auto` | No |
