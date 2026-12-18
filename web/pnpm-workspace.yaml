@@ -4,8 +4,6 @@ allowBuilds:
   browser-tabs-lock: true
   esbuild: true
 
-minimumReleaseAgeExclude:
-  - lucide-solid@1.82.0
 peerDependencyRules:
   allowedVersions:
     # lucide-solid 1.x and testing-library RC still declare Solid 1 peers
