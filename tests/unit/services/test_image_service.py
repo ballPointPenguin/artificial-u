@@ -150,7 +150,7 @@ async def test_generate_lecture_slide_image_progressive_retries(monkeypatch):
     # Assert _generate_with_backend was called exactly 6 times (since the 6th fallback succeeded)
     assert mock_generate.call_count == 6
 
-    # Verify properties of Attempt 1: Full references, no sanitization, gemini-3.1-flash-lite-image
+    # Verify properties of Attempt 1: Full references, no sanitization, gemini-nano-banana-2.1
     first_call = mock_generate.call_args_list[0]
     first_kw = first_call[1]
     assert first_kw["model_name"] == "gemini-nano-banana-2.1"
