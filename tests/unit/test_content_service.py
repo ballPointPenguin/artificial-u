@@ -2,8 +2,7 @@
 
 These tests cover version/tier parsing and the feature flags derived from it
 (prefill support, sampling params, effort, and adaptive-thinking defaults),
-including the bare-major naming style introduced with Claude Sonnet 5
-(``claude-sonnet-5``) and Claude Sonnet 5.5 (``claude-sonnet-5-5``).
+including Claude Sonnet 5.5 (``claude-sonnet-5-5``).
 """
 
 from types import SimpleNamespace
@@ -33,8 +32,6 @@ def _build_service():
         ("claude-sonnet-4-6", (4, 6)),
         ("claude-opus-4-8", (4, 8)),
         ("claude-haiku-5-5", (5, 5)),
-        ("claude-sonnet-5", (5, 0)),
-        ("claude-opus-5", (5, 0)),
         ("claude-opus-5-5", (5, 5)),
         ("claude-sonnet-5-5", (5, 5)),
         ("claude-sonnet-5-5-20260928", (5, 5)),
@@ -56,7 +53,6 @@ class TestVersionGatedFeatures:
         [
             ("claude-sonnet-4-6", False),  # 4.6+ rejects prefill
             ("claude-opus-4-8", False),
-            ("claude-sonnet-5", False),  # Sonnet 5 also rejects prefill
             ("claude-sonnet-5-5", False),  # Sonnet 5.5 also rejects prefill
             ("claude-haiku-5-5", False),  # Haiku 5.5 also rejects prefill
         ],
@@ -69,7 +65,6 @@ class TestVersionGatedFeatures:
         [
             ("claude-sonnet-4-6", True),  # < 4.7, still accepts sampling params
             ("claude-opus-4-8", False),  # 4.7+ rejects sampling params
-            ("claude-sonnet-5", False),  # Sonnet 5 also rejects sampling params
             ("claude-sonnet-5-5", False),  # Sonnet 5.5 also rejects sampling params
             ("claude-haiku-5-5", False),  # Haiku 5.5 also rejects sampling params
         ],
@@ -82,7 +77,6 @@ class TestVersionGatedFeatures:
         [
             ("claude-sonnet-4-6", True),
             ("claude-opus-4-8", True),
-            ("claude-sonnet-5", True),
             ("claude-sonnet-5-5", True),
             ("claude-haiku-5-5", True),
         ],
@@ -95,11 +89,9 @@ class TestVersionGatedFeatures:
         [
             ("claude-sonnet-4-6", False),  # thinking off by default
             ("claude-opus-4-8", False),  # thinking off by default (adaptive requires opt-in)
-            ("claude-sonnet-5", True),  # adaptive thinking on by default
             ("claude-sonnet-5-5", True),
             ("claude-haiku-5-5", True),
             ("claude-sonnet-5-1", True),
-            ("claude-opus-5", True),  # adaptive thinking on by default
             ("claude-opus-5-5", True),
         ],
     )
@@ -109,8 +101,6 @@ class TestVersionGatedFeatures:
     @pytest.mark.parametrize(
         "model,expected",
         [
-            ("claude-opus-5", True),
-            ("claude-sonnet-5", True),
             ("claude-haiku-5-5", True),
             ("claude-opus-5-5", False),
             ("claude-opus-5-5-20260922", False),
@@ -135,7 +125,7 @@ async def test_generate_anthropic_disables_thinking_for_claude_5(monkeypatch):
     monkeypatch.setattr("artificial_u.services.content_service.anthropic_client", mock_client)
 
     await service._generate_anthropic(
-        "prompt", "claude-opus-5", "system", None, None, None, effort=None
+        "prompt", "claude-haiku-5-5", "system", None, None, None, effort=None
     )
 
     call_kwargs = mock_client.messages.create.await_args.kwargs
@@ -301,9 +291,8 @@ async def test_generate_anthropic_skips_disabled_thinking_for_haiku_5_5_at_high_
     "model,expected",
     [
         ("gpt-6-luna", True),
-        ("gpt-6-sol", True),
-        ("gpt-6.1-sol", True),
         ("gpt-6.2-sol", True),
+        ("gpt-6.1-terra", True),
         ("gpt-6.2", False),
         ("gpt-6.1", False),
         ("gpt-6", False),
@@ -319,7 +308,7 @@ def test_is_gpt_reasoning_model(model, expected):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("model", ["gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol", "gpt-6.2-sol"])
+@pytest.mark.parametrize("model", ["gpt-6-luna", "gpt-6.2-sol", "gpt-6.1-terra"])
 async def test_generate_openai_reasoning_models_use_effort_without_temperature(monkeypatch, model):
     service = _build_service()
 
@@ -345,7 +334,6 @@ async def test_generate_openai_reasoning_models_use_effort_without_temperature(m
         ("gemini-4-hydrogen", True),
         ("gemini-4-neon", True),
         ("gemini-4-carbon", True),
-        ("gemini-4-argon", True),
         ("gemini-3.1-flash-lite", False),
         ("gemini-4.0-flash", True),
         ("claude-sonnet-5-5", False),
@@ -364,7 +352,6 @@ def test_deprecates_gemini_sampling_params(model, expected):
         ("gemini-4-hydrogen", False),
         ("gemini-4-neon", False),
         ("gemini-4-carbon", False),
-        ("gemini-4-argon", False),
     ],
 )
 def test_supports_gemini_minimal_thinking_level(model, expected):
@@ -372,9 +359,7 @@ def test_supports_gemini_minimal_thinking_level(model, expected):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(
-    "model", ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon", "gemini-4-argon"]
-)
+@pytest.mark.parametrize("model", ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"])
 async def test_generate_gemini_rejects_minimal_thinking_level(monkeypatch, model):
     service = _build_service()
     mock_client = MagicMock()
@@ -395,9 +380,7 @@ async def test_generate_gemini_rejects_minimal_thinking_level(monkeypatch, model
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(
-    "model", ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon", "gemini-4-argon"]
-)
+@pytest.mark.parametrize("model", ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"])
 async def test_generate_gemini_omits_temperature_for_newer_gemini_models(monkeypatch, model):
     service = _build_service()
 

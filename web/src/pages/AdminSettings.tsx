@@ -142,7 +142,7 @@ function ModelSettingCard(props: {
             name={`${props.scope}-input`}
             value={selectedModel()}
             onChange={(value) => setSelectedModel(value)}
-            placeholder="e.g. claude-opus-5"
+            placeholder="e.g. claude-opus-5-5"
             disabled={isSaving()}
             type="text"
           />

@@ -155,19 +155,19 @@ TTS_VOICE_MODEL=eleven_v4
 ```
 
 `gpt-6-luna` is the default cost-sensitive model for quick text generation and
-summary tasks. `gpt-6-sol` is supported when higher-capability text generation is
+summary tasks. `gpt-6.2-sol` is supported when higher-capability text generation is
 needed, including when selected as the global content model. Both GPT-6 models
 support the Chat Completions and Responses APIs; ArtificialU uses Chat Completions
 for text generation. When calling `ContentService.generate_text()` directly, pass
 `effort` (`none`, `low`, `medium`, `high`, `xhigh`, or `max`) to set GPT-6 reasoning
 effort; otherwise the API default is `medium`.
 
-`gpt-6.1-sol` and `gpt-6.2-sol` are also supported as optional models for lecture content generation.
+`gpt-6.2-sol` and `gpt-6.1-terra` are also supported as optional models for lecture content generation.
 They are not defaults anywhere; select them via `LECTURE_GENERATION_MODEL` or the admin settings page.
 They are handled like the other GPT-6 models (no custom temperature; reasoning effort forwarded when set).
 
 `gemini-4-hydrogen` is the default Course and Topics model for fast, cost-effective generation.
-`gemini-4-neon`, `gemini-4-carbon`, and `gemini-4-argon` are also supported as optional Gemini 4
+`gemini-4-neon` and `gemini-4-carbon` are also supported as optional Gemini 4
 models for content generation (`LECTURE_GENERATION_MODEL`, `COURSE_GENERATION_MODEL`,
 `TOPICS_GENERATION_MODEL`). Gemini 4 models use Gemini's `thinking_level` control (`low`,
 `medium`, `high`, or `xhigh`; `minimal` is not supported) and omit sampling parameters
@@ -200,14 +200,14 @@ drafting that course and its syllabus (including refinements), and recorded in t
 ### Anthropic (Claude) Model Version Compatibility
 
 `ContentService` inspects the Claude model name (e.g. `claude-sonnet-4-6`,
-`claude-opus-5`, `claude-sonnet-5-5`) to automatically adjust request parameters
+`claude-opus-5-5`, `claude-sonnet-5-5`) to automatically adjust request parameters
 for API differences across model generations, so callers can swap
 `LECTURE_GENERATION_MODEL` (or the equivalent preference) without code changes:
 
-- **Prefill**: Claude 4.6+ models (including Sonnet 5 and Sonnet 5.5) reject
+- **Prefill**: Claude 4.6+ models (including Sonnet 5.5) reject
   assistant-message prefill with a 400 error; it's automatically skipped for
   these models.
-- **Sampling params**: Claude 4.7+ models (including Opus 5, Sonnet 5, and
+- **Sampling params**: Claude 4.7+ models (including Opus 5.5 and
   Sonnet 5.5) reject non-default `temperature`/`top_p`/`top_k`; these are omitted
   for supported models instead of causing a request failure.
 - **Effort**: Claude Opus 4.5+ and Sonnet 4.6+ (including Sonnet 5.5) support the
@@ -216,8 +216,7 @@ for API differences across model generations, so callers can swap
 - **Adaptive thinking**: Claude 5 models run adaptive thinking by default (no
   `thinking` field required), and thinking tokens count against `max_tokens`.
   To keep output budgets predictable, `ContentService` turns off up-front
-  thinking. Claude Sonnet 5 and Claude Opus 5 accept
-  `thinking: {"type": "disabled"}`. Claude Haiku 5.5 accepts
+  thinking. Claude Haiku 5.5 accepts
   `thinking: {"type": "disabled"}` at `high` effort or below, and leaves
   adaptive thinking on at `xhigh` or `max`. Claude Sonnet 5.5 rejects `disabled`
   with a 400 and uses `thinking: {"type": "between_tools"}`, which is valid at
@@ -228,9 +227,9 @@ for API differences across model generations, so callers can swap
   skipped.
 
 Model names are parsed with `ContentService._parse_claude_version()`, which
-understands both the `claude-{tier}-{major}-{minor}[-date]` naming scheme (e.g.
-`claude-sonnet-5-5`, `claude-sonnet-4-6`) and the bare-major naming scheme
-introduced with Sonnet 5 (e.g. `claude-sonnet-5`, with no explicit minor version).
+understands the `claude-{tier}-{major}-{minor}[-date]` naming scheme (e.g.
+`claude-sonnet-5-5`, `claude-sonnet-4-6`); names with no minor version are
+treated as `(major, 0)`.
 
 ## Lecture Defaults
 
