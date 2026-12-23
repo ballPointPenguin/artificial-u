@@ -13,9 +13,9 @@ from artificial_u.services.image_service import (
 
 
 @pytest.fixture(autouse=True)
-def lite_image_model(monkeypatch):
-    """Pin the Nano Banana 2 Lite chain; the nano-banana-2.1 chain has its own tests below."""
-    monkeypatch.setattr(get_settings(), "IMAGE_GENERATION_MODEL", "gemini-3.1-flash-lite-image")
+def default_image_model(monkeypatch):
+    """Pin the nano-banana-2.1 chain; the nano-banana-3 chain has its own tests below."""
+    monkeypatch.setattr(get_settings(), "IMAGE_GENERATION_MODEL", "gemini-nano-banana-2.1")
 
 
 class MockProfessor:
@@ -54,8 +54,6 @@ def test_sanitize_safety_keywords():
     [
         ("gemini-nano-banana-3", "gemini"),
         ("gemini-nano-banana-2.1", "gemini"),
-        ("gemini-3.1-flash-lite-image", "gemini"),
-        ("gpt-image-2", "openai"),
         ("gpt-image-2.5-flare", "openai"),
     ],
 )
@@ -104,7 +102,7 @@ async def test_generate_lecture_slide_image_progressive_retries(monkeypatch):
 
     image_service = ImageService(storage_service=storage_service)
 
-    # Mock _generate_with_backend to fail on the first six attempts and succeed on Flare fallback.
+    # Mock _generate_with_backend to fail on the first five attempts and succeed on Flare fallback.
     mock_generate = AsyncMock()
     mock_generate.side_effect = [
         Exception("Attempt 1 failure"),
@@ -112,8 +110,7 @@ async def test_generate_lecture_slide_image_progressive_retries(monkeypatch):
         Exception("Attempt 3 failure"),
         Exception("Attempt 4 failure"),
         Exception("Attempt 5 failure"),
-        Exception("Attempt 6 failure"),
-        [b"fake_openai_bytes"],  # Success (Attempt 7 - GPT Image 2.5 Flare fallback)
+        [b"fake_openai_bytes"],  # Success (Attempt 6 - GPT Image 2.5 Flare fallback)
     ]
     monkeypatch.setattr(image_service, "_generate_with_backend", mock_generate)
     monkeypatch.setattr(image_service, "_log_image_prompt", AsyncMock())
@@ -150,13 +147,13 @@ async def test_generate_lecture_slide_image_progressive_retries(monkeypatch):
     # Check that we ultimately got a valid slide URL from the Flare fallback.
     assert url == "https://storage.example/slide_10.png"
 
-    # Assert _generate_with_backend was called exactly 7 times (since the 7th fallback succeeded)
-    assert mock_generate.call_count == 7
+    # Assert _generate_with_backend was called exactly 6 times (since the 6th fallback succeeded)
+    assert mock_generate.call_count == 6
 
-    # Verify properties of Attempt 1: Full references, no sanitization, gemini-3.1-flash-lite-image
+    # Verify properties of Attempt 1: Full references, no sanitization, gemini-nano-banana-2.1
     first_call = mock_generate.call_args_list[0]
     first_kw = first_call[1]
-    assert first_kw["model_name"] == "gemini-3.1-flash-lite-image"
+    assert first_kw["model_name"] == "gemini-nano-banana-2.1"
     assert first_kw["reference_image_urls"] == [
         "https://example.com/prof.png",
         "https://example.com/first.png",
@@ -164,8 +161,8 @@ async def test_generate_lecture_slide_image_progressive_retries(monkeypatch):
     ]
     assert "Slavery and colonialism" in first_kw["prompt"]
 
-    # Verify properties of Attempt 7: No references, sanitized text, Flare fallback.
-    last_call = mock_generate.call_args_list[6]
+    # Verify properties of Attempt 6: No references, sanitized text, Flare fallback.
+    last_call = mock_generate.call_args_list[5]
     last_kw = last_call[1]
     assert last_kw["model_name"] == "gpt-image-2.5-flare"
     assert last_kw["reference_image_urls"] is None  # OpenAI backend gets None reference_image_urls
@@ -191,7 +188,7 @@ async def test_generate_course_image_retries_with_sanitized_text_on_safety_block
     storage_service.images_bucket = "images"
 
     image_service = ImageService(storage_service=storage_service)
-    assert image_service.model_name == "gemini-3.1-flash-lite-image"
+    assert image_service.model_name == "gemini-nano-banana-2.1"
 
     no_image_result = ImageGenerationResult(
         success=False,
@@ -218,12 +215,12 @@ async def test_generate_course_image_retries_with_sanitized_text_on_safety_block
 
     # Attempt 1: original text, primary model
     first_kw = mock_generate_image.call_args_list[0][1]
-    assert first_kw["model_name_override"] == "gemini-3.1-flash-lite-image"
+    assert first_kw["model_name_override"] == "gemini-nano-banana-2.1"
     assert "slavery" in first_kw["prompt"].lower()
 
     # Attempt 2: sanitized text, same primary model
     second_kw = mock_generate_image.call_args_list[1][1]
-    assert second_kw["model_name_override"] == "gemini-3.1-flash-lite-image"
+    assert second_kw["model_name_override"] == "gemini-nano-banana-2.1"
     assert "slavery" not in second_kw["prompt"].lower()
     assert "historical servitude" in second_kw["prompt"].lower()
 
@@ -268,9 +265,9 @@ async def test_generate_course_image_falls_back_to_alternate_model_and_openai(mo
         call.kwargs["model_name_override"] for call in mock_generate_image.call_args_list
     ]
     assert models_used == [
-        "gemini-3.1-flash-lite-image",
-        "gemini-3.1-flash-lite-image",
-        "gemini-3.1-flash-image",
+        "gemini-nano-banana-2.1",
+        "gemini-nano-banana-2.1",
+        "gemini-nano-banana-3",
         "gpt-image-2.5-flare",
     ]
     # The result reports the model that actually produced the image
@@ -311,9 +308,9 @@ async def test_generate_course_image_returns_last_failure_when_all_attempts_fail
         call.kwargs["model_name_override"] for call in mock_generate_image.call_args_list
     ]
     assert models_used == [
-        "gemini-3.1-flash-lite-image",
-        "gemini-3.1-flash-lite-image",
-        "gemini-3.1-flash-image",
+        "gemini-nano-banana-2.1",
+        "gemini-nano-banana-2.1",
+        "gemini-nano-banana-3",
     ]
 
 
@@ -328,7 +325,7 @@ async def test_generate_professor_image_retries_with_sanitized_text_on_safety_bl
     storage_service.images_bucket = "images"
 
     image_service = ImageService(storage_service=storage_service)
-    assert image_service.model_name == "gemini-3.1-flash-lite-image"
+    assert image_service.model_name == "gemini-nano-banana-2.1"
 
     no_image_result = ImageGenerationResult(
         success=False,
@@ -356,12 +353,12 @@ async def test_generate_professor_image_retries_with_sanitized_text_on_safety_bl
 
     # Attempt 1: original text, primary model
     first_kw = mock_generate_image.call_args_list[0][1]
-    assert first_kw["model_name_override"] == "gemini-3.1-flash-lite-image"
+    assert first_kw["model_name_override"] == "gemini-nano-banana-2.1"
     assert "war" in first_kw["prompt"].lower()
 
     # Attempt 2: sanitized text, same primary model
     second_kw = mock_generate_image.call_args_list[1][1]
-    assert second_kw["model_name_override"] == "gemini-3.1-flash-lite-image"
+    assert second_kw["model_name_override"] == "gemini-nano-banana-2.1"
     assert "war" not in second_kw["prompt"].lower()
     assert "historical conflict" in second_kw["prompt"].lower()
 
@@ -407,9 +404,9 @@ async def test_generate_professor_image_falls_back_to_alternate_model_and_openai
         call.kwargs["model_name_override"] for call in mock_generate_image.call_args_list
     ]
     assert models_used == [
-        "gemini-3.1-flash-lite-image",
-        "gemini-3.1-flash-lite-image",
-        "gemini-3.1-flash-image",
+        "gemini-nano-banana-2.1",
+        "gemini-nano-banana-2.1",
+        "gemini-nano-banana-3",
         "gpt-image-2.5-flare",
     ]
 
@@ -447,9 +444,9 @@ async def test_generate_professor_image_returns_last_failure_when_all_attempts_f
         call.kwargs["model_name_override"] for call in mock_generate_image.call_args_list
     ]
     assert models_used == [
-        "gemini-3.1-flash-lite-image",
-        "gemini-3.1-flash-lite-image",
-        "gemini-3.1-flash-image",
+        "gemini-nano-banana-2.1",
+        "gemini-nano-banana-2.1",
+        "gemini-nano-banana-3",
     ]
 
 
@@ -461,8 +458,8 @@ def test_default_image_model_is_nano_banana_2_1():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("model_name", ["gemini-nano-banana-2.1", "gemini-nano-banana-3"])
-async def test_generate_course_image_nano_banana_falls_back_to_lite(monkeypatch, model_name):
-    """nano-banana-2.1 / nano-banana-3 retry themselves (original + sanitized), then Lite."""
+async def test_generate_course_image_nano_banana_falls_back_to_sibling(monkeypatch, model_name):
+    """nano-banana-2.1 / nano-banana-3 retry themselves (original + sanitized), then the other."""
     monkeypatch.setattr(get_settings(), "IMAGE_GENERATION_MODEL", model_name)
     storage_service = MagicMock()
     storage_service.images_bucket = "images"
@@ -485,13 +482,17 @@ async def test_generate_course_image_nano_banana_falls_back_to_lite(monkeypatch,
     assert models_used == [
         model_name,
         model_name,
-        "gemini-3.1-flash-lite-image",
+        (
+            "gemini-nano-banana-2.1"
+            if model_name == "gemini-nano-banana-3"
+            else "gemini-nano-banana-3"
+        ),
     ]
 
 
 @pytest.mark.asyncio
-async def test_generate_lecture_slide_image_nano_banana_3_falls_back_to_lite(monkeypatch):
-    """nano-banana-3 lecture slides try 4 progressive attempts, then fall back to Lite."""
+async def test_generate_lecture_slide_image_nano_banana_3_falls_back_to_sibling(monkeypatch):
+    """nano-banana-3 lecture slides try 4 progressive attempts, then fall back to nano-banana-2.1."""
     monkeypatch.setattr(get_settings(), "IMAGE_GENERATION_MODEL", "gemini-nano-banana-3")
     storage_service = MagicMock()
     storage_service.images_bucket = "images"
@@ -525,23 +526,19 @@ async def test_generate_lecture_slide_image_nano_banana_3_falls_back_to_lite(mon
         "gemini-nano-banana-3",
         "gemini-nano-banana-3",
         "gemini-nano-banana-3",
-        "gemini-3.1-flash-lite-image",
+        "gemini-nano-banana-2.1",
     ]
 
 
 @pytest.mark.parametrize(
     "model_name,requested,expected",
     [
-        ("gemini-3.1-flash-image", "512", "512"),
-        ("gemini-3.1-flash-lite-image", "512", "1K"),
-        ("gemini-3.1-flash-lite-image", "2K", "1K"),
         ("gemini-nano-banana-2.1", "512", "1K"),
         ("gemini-nano-banana-2.1", "2K", "2K"),
         ("gemini-nano-banana-2.1", "8K", "4K"),
         ("gemini-nano-banana-3", "512", "1K"),
         ("gemini-nano-banana-3", "1K", "1K"),
         ("gemini-nano-banana-3", "8K", "8K"),
-        ("gemini-3-pro-image", "512", "1K"),
     ],
 )
 def test_coerce_gemini_image_size(model_name, requested, expected):
@@ -555,12 +552,12 @@ def test_model_name_uses_global_preference_when_set(monkeypatch):
 
     factory = MagicMock()
     factory.preference.get.return_value = None
-    factory.preference.get_global.return_value = MagicMock(value="gemini-3.1-flash-image")
+    factory.preference.get_global.return_value = MagicMock(value="gemini-nano-banana-3")
     service = ImageService(
         storage_service=MagicMock(), preference_service=PreferenceService(factory)
     )
 
-    assert service.model_name == "gemini-3.1-flash-image"
+    assert service.model_name == "gemini-nano-banana-3"
     assert service.backend == "gemini"
 
     factory.preference.get_global.return_value = None

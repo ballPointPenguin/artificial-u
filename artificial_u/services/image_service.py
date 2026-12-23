@@ -104,11 +104,13 @@ class ImageGenerationResult:
 # Supported `image_size` values per Gemini image model, smallest first. Requesting an
 # unsupported size is a 400 (e.g. "Image size 512 is not supported for this model").
 _GEMINI_IMAGE_SIZES: Dict[str, Tuple[str, ...]] = {
-    "gemini-3.1-flash-image": ("512", "1K", "2K", "4K"),
-    "gemini-3.1-flash-lite-image": ("1K",),
     "gemini-nano-banana-2.1": ("1K", "2K", "4K"),
     "gemini-nano-banana-3": ("1K", "2K", "4K", "8K"),
-    "gemini-3-pro-image": ("1K", "2K", "4K"),
+}
+# Alternate Gemini image model tried when the primary keeps failing (different capacity/safety)
+_GEMINI_SIBLING_MODELS: Dict[str, str] = {
+    "gemini-nano-banana-2.1": "gemini-nano-banana-3",
+    "gemini-nano-banana-3": "gemini-nano-banana-2.1",
 }
 _IMAGE_SIZE_ORDER = ("512", "1K", "2K", "4K", "8K")
 
@@ -170,7 +172,7 @@ class ImageService:
         """Determine the backend based on the model name."""
         if model_name.startswith("gemini-"):
             return "gemini"
-        elif model_name in {"gpt-image-2", OPENAI_FALLBACK_IMAGE_MODEL}:
+        elif model_name == OPENAI_FALLBACK_IMAGE_MODEL:
             return "openai"
         logger.error(f"Unsupported image generation model: {model_name}")
         raise ValueError(f"Unsupported image generation model: {model_name}")
@@ -256,7 +258,7 @@ class ImageService:
     ) -> List[bytes]:
         """
         Generates image(s) using the Gemini generate_content API.
-        Used for gemini-3-pro-image (Nano Banana Pro) and similar models.
+        Used for the Gemini image models (Nano Banana).
         """
         try:
             contents: object
@@ -326,16 +328,6 @@ class ImageService:
         Automatically selects the appropriate API based on the model name.
         """
         image_size = _coerce_gemini_image_size(model_name, image_size)
-
-        # gemini-3.1-flash-lite-image (Nano Banana 2 Lite) is not optimized for multiple
-        # reference inputs.
-        if model_name == "gemini-3.1-flash-lite-image":
-            if reference_image_urls and len(reference_image_urls) > 1:
-                logger.info(
-                    f"Limiting reference images to 1 for {model_name} "
-                    "to optimize speed and visual coherence."
-                )
-                reference_image_urls = reference_image_urls[:1]
 
         logger.info(f"Using generate_content API for {model_name} (Gemini image model)")
         return await self._generate_gemini_image_via_content(
@@ -694,15 +686,7 @@ class ImageService:
             {"model_name": primary_model, "sanitize": True, "desc": "sanitized safety keywords"},
         ]
 
-        sibling = None
-        if primary_model == "gemini-3.1-flash-lite-image":
-            sibling = "gemini-3.1-flash-image"
-        elif primary_model in {
-            "gemini-3.1-flash-image",
-            "gemini-nano-banana-2.1",
-            "gemini-nano-banana-3",
-        }:
-            sibling = "gemini-3.1-flash-lite-image"
+        sibling = _GEMINI_SIBLING_MODELS.get(primary_model)
         if sibling:
             attempts.append(
                 {
@@ -896,40 +880,16 @@ class ImageService:
         ]
 
         # Tiered fallbacks to different model tiers if the primary model is failing
-        if primary_model == "gemini-3.1-flash-lite-image":
-            # Attempt 5: Fallback to generalist gemini-3.1-flash-image with professor identity & safety sanitization
+        sibling = _GEMINI_SIBLING_MODELS.get(primary_model)
+        if sibling:
+            # Attempt 5: Try the sibling model (different safety constraints/capacity)
             attempts.append(
                 {
-                    "model_name": "gemini-3.1-flash-image",
-                    "use_prof_ref": True,
-                    "use_slide_refs": False,
-                    "sanitize": True,
-                    "desc": "fallback to gemini-3.1-flash-image, professor reference, sanitized text",
-                }
-            )
-            # Attempt 6: Fallback to gemini-3.1-flash-image, pure text-to-image, sanitized text
-            attempts.append(
-                {
-                    "model_name": "gemini-3.1-flash-image",
+                    "model_name": sibling,
                     "use_prof_ref": False,
                     "use_slide_refs": False,
                     "sanitize": True,
-                    "desc": "fallback to gemini-3.1-flash-image, no references, sanitized text",
-                }
-            )
-        elif primary_model in {
-            "gemini-3.1-flash-image",
-            "gemini-nano-banana-2.1",
-            "gemini-nano-banana-3",
-        }:
-            # Attempt 5: Try lite model as fallback (different safety constraints/capacity)
-            attempts.append(
-                {
-                    "model_name": "gemini-3.1-flash-lite-image",
-                    "use_prof_ref": False,
-                    "use_slide_refs": False,
-                    "sanitize": True,
-                    "desc": "fallback to gemini-3.1-flash-lite-image, no references, sanitized text",
+                    "desc": f"fallback to {sibling}, no references, sanitized text",
                 }
             )
 
@@ -941,7 +901,7 @@ class ImageService:
                     "use_prof_ref": False,
                     "use_slide_refs": False,
                     "sanitize": True,
-                    "desc": "last resort fallback to gpt-image-2, sanitized text",
+                    "desc": f"last resort fallback to {OPENAI_FALLBACK_IMAGE_MODEL}, sanitized text",
                 }
             )
 

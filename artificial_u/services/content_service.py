@@ -22,7 +22,7 @@ DEFAULT_ANTHROPIC_EFFORT = "medium"
 
 def _is_gpt_reasoning_model(model: str) -> bool:
     """Return whether a model supports GPT reasoning controls in Chat Completions."""
-    return bool(re.match(r"gpt-6(?:\.[12]-sol|-(?:sol|luna))(?:-|$)", model or ""))
+    return bool(re.match(r"gpt-6(?:\.2-sol|\.1-terra|-luna)(?:-|$)", model or ""))
 
 
 # Reasoning effort levels accepted by Grok reasoning models; anything else is not forwarded.
@@ -64,7 +64,7 @@ def _supports_gemini_minimal_thinking_level(model: str) -> bool:
     """Return whether a Gemini model accepts the ``minimal`` thinking level.
 
     Gemini 4 models (e.g. ``gemini-4-hydrogen``, ``gemini-4-neon``,
-    ``gemini-4-carbon``, ``gemini-4-argon``) support ``low``, ``medium``,
+    ``gemini-4-carbon``) support ``low``, ``medium``,
     ``high``, and ``xhigh`` thinking levels; ``minimal`` is rejected.
     """
     match = re.match(r"gemini-(\d+)(?:\.(\d+))?", model or "")
@@ -264,8 +264,7 @@ class ContentService:
         """Parse the (major, minor) version from a Claude model name.
 
         Handles names like ``claude-{tier}-{major}-{minor}[-date]``, as
-        well as bare-major names with no minor component (e.g. ``claude-sonnet-5``,
-        the naming style introduced with Claude Sonnet 5), which are treated as
+        well as bare-major names with no minor component, which are treated as
         ``(major, 0)``. ``claude-sonnet-5-5`` is ``(5, 5)``. Returns ``None`` for
         unrecognized patterns.
         """
@@ -275,7 +274,7 @@ class ContentService:
         major = int(match.group(1))
         minor_or_date = match.group(2)
         if minor_or_date is None:
-            # Bare major version, e.g. "claude-sonnet-5" (no explicit minor/date)
+            # Bare major version (no explicit minor/date)
             minor = 0
         elif len(minor_or_date) >= 8:
             # Second number is a date suffix (8+ digits like 20250514), not a minor version
@@ -351,7 +350,6 @@ class ContentService:
         Claude 5 models think when the request omits ``thinking``, and those
         tokens count against ``max_tokens``. Content generation turns that off:
 
-        - Claude Sonnet 5 and Claude Opus 5 accept ``"disabled"``.
         - Claude Haiku 5.5 accepts ``"disabled"`` at ``high`` effort or below;
           at ``xhigh`` or ``max``, ``"disabled"`` is rejected with a 400, so
           adaptive thinking is left on.
