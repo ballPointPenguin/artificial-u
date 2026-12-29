@@ -38,6 +38,7 @@ class MistralTTSClient:
         voice_id: str = "",
         model: Optional[str] = None,
         response_format: Optional[str] = None,
+        expressiveness: Optional[float] = None,
     ) -> bytes:
         """Convert text to speech via Mistral SDK.
 
@@ -47,12 +48,15 @@ class MistralTTSClient:
                 custom voice ID from audio.voices.create().
             model: Model name (default: voxtral-mini-tts-3-0).
             response_format: Audio format (default: mp3).
+            expressiveness: Delivery intensity; omitted from the request if None.
 
         Returns:
             Audio data as bytes.
         """
         model = model or self.DEFAULT_MODEL
         response_format = response_format or self.DEFAULT_FORMAT
+
+        options = {} if expressiveness is None else {"expressiveness": expressiveness}
 
         for attempt in range(self.MAX_RETRIES):
             try:
@@ -67,6 +71,7 @@ class MistralTTSClient:
                     input=text,
                     voice_id=voice_id,
                     response_format=response_format,
+                    **options,
                 )
 
                 # SDK returns base64-encoded audio in response.audio_data

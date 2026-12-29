@@ -26,6 +26,8 @@ ELEVENLABS_MODEL_PREFERENCE = [
     "eleven_multilingual_v2",
 ]
 
+DEFAULT_CHUNK_SIZE = 4000
+
 
 @dataclass(frozen=True)
 class LectureAudio:
@@ -78,7 +80,7 @@ class TTSService:
         self,
         text: str,
         voice_id: str,
-        chunk_size: int = 4000,
+        chunk_size: Optional[int] = None,
         language: Optional[str] = None,
         model_id: Optional[str] = None,
     ) -> bytes:
@@ -88,7 +90,7 @@ class TTSService:
         Args:
             text: Text to convert.
             voice_id: Provider-specific voice identifier.
-            chunk_size: Maximum size of text chunks.
+            chunk_size: Maximum size of text chunks. Defaults per backend.
             language: Optional output language (BCP-47). Passed to backends that
                 accept one (e.g. xAI); ignored by others.
             model_id: Optional model override (passed to backend).
@@ -103,6 +105,13 @@ class TTSService:
         normalized_text = self.speech_processor.normalize_text(
             text, backend_name=self.backend.backend_name
         )
+
+        if chunk_size is None:
+            chunk_size = (
+                self.settings.TTS_MISTRAL_CHUNK_SIZE
+                if self.backend.backend_name == "mistral"
+                else DEFAULT_CHUNK_SIZE
+            )
 
         # Split text into chunks if necessary
         chunks = self.speech_processor.split_into_chunks(normalized_text, max_chunk_size=chunk_size)
