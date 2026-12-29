@@ -45,14 +45,14 @@ class MistralTTSBackend:
             voice_id: Mistral voice UUID from the Voices API or a custom
                 voice ID from audio.voices.create().
             **kwargs: Optional overrides:
-                - model: Mistral model name.
+                - model_id: Mistral model name.
                 - response_format: Audio format (mp3, wav, etc.)
 
         Returns:
             Audio data as bytes.
         """
         effective_voice_id = voice_id or self.DEFAULT_VOICE
-        model = kwargs.get("model") or getattr(
+        model = kwargs.get("model_id") or getattr(
             self._settings, "TTS_MISTRAL_MODEL", MistralTTSClient.DEFAULT_MODEL
         )
         response_format = kwargs.get("response_format", "mp3")
@@ -62,4 +62,5 @@ class MistralTTSBackend:
             voice_id=effective_voice_id,
             model=model,
             response_format=response_format,
+            expressiveness=self._settings.TTS_MISTRAL_EXPRESSIVENESS,
         )

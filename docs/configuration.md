@@ -339,6 +339,9 @@ TESTING=true
 | `ELEVENLABS_API_KEY` | API key for ElevenLabs | None | No |
 | `ELEVENLABS_API_KEY_ALT` | Optional second ElevenLabs account. When the primary key hits `quota_exceeded`, TTS switches to this key until the primary's quota resets (read from its subscription; 24h fallback). Status and a manual "switch to primary" are in Admin → Settings | None | No |
 | `MISTRAL_API_KEY` | API key for Mistral (TTS when using Mistral backend) | None | No |
+| `TTS_MISTRAL_MODEL` | Voxtral model ID | `voxtral-mini-tts-3-1` | No |
+| `TTS_MISTRAL_CHUNK_SIZE` | Max characters per Voxtral request; shorter chunks limit loudness fade | `800` | No |
+| `TTS_MISTRAL_EXPRESSIVENESS` | Voxtral delivery intensity (1.0 or higher) | Mistral's default | No |
 | `XAI_API_KEY` | API key for xAI (Grok content generation and TTS) | None | No |
 | `XAI_BASE_URL` | Base URL for the xAI chat API (Grok content generation) | `https://api.x.ai/v1` | No |
 | `ALIBABA_API_KEY` | API key for Alibaba Cloud Model Studio (TTS when using Qwen backend). Must be created in the same region as your workspace (e.g. Singapore) — `qwen-audio-3.1-tts-flash` is not hosted in us-east-1 | None | No |

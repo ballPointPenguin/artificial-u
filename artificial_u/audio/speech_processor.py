@@ -377,7 +377,31 @@ class SpeechProcessor:
             else:
                 final_chunks.append(chunk)
 
-        return final_chunks
+        return self._merge_short_chunks(final_chunks)
+
+    def _merge_short_chunks(self, chunks: List[str]) -> List[str]:
+        """
+        Fold chunks too short to synthesize into a neighbor.
+
+        Invalid chunks are skipped at synthesis time, so a short closing line
+        ("Thank you.") left on its own would be missing from the audio.
+        """
+        merged: List[str] = []
+        pending = ""
+        for chunk in chunks:
+            chunk = pending + chunk
+            pending = ""
+            if self.is_valid_chunk(chunk):
+                merged.append(chunk)
+            elif merged:
+                merged[-1] = f"{merged[-1].rstrip()}\n\n{chunk.lstrip()}".rstrip()
+            else:
+                pending = f"{chunk.rstrip()}\n\n"
+
+        if pending:
+            merged.append(pending)
+
+        return merged
 
     def _split_by_sentences(self, text: str, max_chunk_size: int) -> List[str]:
         """
