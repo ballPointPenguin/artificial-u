@@ -152,8 +152,8 @@ class Settings(BaseSettings):
     # "eleven_multilingual_v2"
     TTS_VOICE_MODEL: str = "eleven_v4"
     # Mistral TTS model
-    TTS_MISTRAL_MODEL: str = "voxtral-mini-tts-3-0"
-    # Max characters per Voxtral request. Voxtral softens over the course of a
+    TTS_MISTRAL_MODEL: str = "voxtral-mini-tts-3-1"
+    # Max characters per Voxtral request. Voxtral 3.x softens over the course of a
     # request, so shorter chunks mean a smaller jump in loudness at each seam.
     TTS_MISTRAL_CHUNK_SIZE: int = 800
     # Voxtral delivery intensity (>= 1.0); unset leaves it to Mistral
